@@ -95,17 +95,28 @@ class AssessmentRepository @Inject constructor(
         dao.savePreference(previous.copy(quietStartMinute = start, quietEndMinute = end))
     }
 
-    /** Removing a schedule disables it and retains previous occurrences. */
     suspend fun saveSchedule(schedule: AssessmentSchedule) = db.withTransaction {
         validateSchedule(schedule)
+        require(!schedule.archived)
         requireNotNull(activeDefinition(schedule.instrumentId))
         val old = dao.schedule(schedule.id)
+        require(old?.archived != true)
         if (old == null) {
             dao.insertSchedule(schedule.copy(revision = 1))
         } else if (old.copy(revision = schedule.revision) != schedule) {
             require(old.revision == schedule.revision && old.instrumentId == schedule.instrumentId)
             dao.updateSchedule(schedule.copy(revision = old.revision + 1))
         }
+        if (!schedule.enabled) dao.cancelUnfinishedOccurrences(schedule.id, now().toEpochMilli())
+    }
+
+    /** Keep the schedule identity for historical occurrences and backup restores. */
+    suspend fun deleteSchedule(id: String) = db.withTransaction {
+        val schedule = dao.schedule(id) ?: return@withTransaction
+        if (!schedule.archived) {
+            dao.updateSchedule(schedule.copy(enabled = false, archived = true, revision = schedule.revision + 1))
+        }
+        dao.cancelUnfinishedOccurrences(id, now().toEpochMilli())
     }
 
     suspend fun start(instrumentId: String, occurrenceId: String? = null): String? =
@@ -116,7 +127,8 @@ class AssessmentRepository @Inject constructor(
             val occurrence = occurrenceId?.let { dao.occurrence(it) ?: return@withTransaction null }
             if (occurrence != null) {
                 val schedule = dao.schedule(occurrence.scheduleId) ?: return@withTransaction null
-                if (schedule.instrumentId != instrumentId || !occurrence.status.active ||
+                if (schedule.instrumentId != instrumentId || !schedule.enabled || schedule.archived ||
+                    !occurrence.status.active ||
                     nowMs !in occurrence.windowStart until occurrence.windowEnd
                 ) return@withTransaction null
             }
@@ -294,11 +306,11 @@ class AssessmentRepository @Inject constructor(
             for (record in byIdentity.values) {
                 if (!record.status.active) continue
                 val schedule = scheduleById.getValue(record.scheduleId)
-                val eligible = schedule.enabled && schedule.revision == record.revision &&
-                    preferences[schedule.instrumentId]?.enabled == true
+                val enabled = schedule.enabled && !schedule.archived && preferences[schedule.instrumentId]?.enabled == true
+                val eligible = enabled && schedule.revision == record.revision
                 val state = when {
                     nowMs >= record.windowEnd -> OccurrenceStatus.EXPIRED
-                    !eligible && nowMs < record.windowStart -> OccurrenceStatus.CANCELLED
+                    !enabled || (!eligible && nowMs < record.windowStart) -> OccurrenceStatus.CANCELLED
                     fired[record.id] != null && fired[record.id] == alarmWindow(record)?.fireAt -> OccurrenceStatus.FIRED
                     else -> record.status
                 }
@@ -310,7 +322,7 @@ class AssessmentRepository @Inject constructor(
             }
             for (schedule in scheduleById.values) {
                 val preference = preferences[schedule.instrumentId]
-                if (!schedule.enabled || preference?.enabled != true) continue
+                if (!schedule.enabled || schedule.archived || preference?.enabled != true) continue
                 for (offset in -1L..14L) {
                     val day = today.plusDays(offset)
                     if (schedule.days and (1 shl (day.dayOfWeek.value - 1)) == 0) continue
@@ -371,6 +383,7 @@ internal fun recallStart(recall: Recall, instant: Instant): Long? = when (recall
 internal fun validateSchedule(schedule: AssessmentSchedule) {
     require(UUID.fromString(schedule.id).toString() == schedule.id)
     require(schedule.revision > 0 && schedule.days in 1..127)
+    require(!schedule.archived || !schedule.enabled)
     require(schedule.startMinute in 0..1439 && schedule.endMinute in 0..1439 && schedule.startMinute != schedule.endMinute)
 }
 

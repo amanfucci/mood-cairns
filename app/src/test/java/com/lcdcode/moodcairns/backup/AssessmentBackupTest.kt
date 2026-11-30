@@ -71,6 +71,23 @@ class AssessmentBackupTest {
     }
 
     @Test
+    fun scheduleDeletionDefaultsOffInV4AndRoundTripsInV5() {
+        val schedule = AssessmentSchedule(id, "iss", 1, false, 127, 60, 120, false)
+        val decoder = BackupContentsDecoder(json)
+        fun roundTrip(file: BackupFile): BackupFile {
+            val encoded = json.encodeToString(BackupFile.serializer(), file)
+            return decoder.forFullRestore(decoder.parseObject(encoded))
+        }
+
+        val old = full.copy(assessments = payload.copy(schedules = listOf(schedule)))
+        assertFalse(roundTrip(old).assessments!!.schedules.single().archived)
+        val deleted = schedule.copy(archived = true)
+        val current = old.copy(schemaVersion = BackupFile.CURRENT_VERSION,
+            assessments = payload.copy(schedules = listOf(deleted)))
+        assertEquals(deleted, roundTrip(current).assessments!!.schedules.single())
+    }
+
+    @Test
     fun mergeDeduplicatesAndRequiresExplicitConflictChoice() {
         val provenance = entry.copy(source = SessionSource.IMPORT, originalSource = SessionSource.MANUAL)
         assertEquals(SessionMerge(emptySet(), emptyList()), mergeSessions(payload, payload.copy(sessions = listOf(provenance)),

@@ -50,3 +50,10 @@ internal val ASSESSMENT_7_TO_8 = listOf(
 val MIGRATION_7_8 = object : Migration(7, 8) {
     override fun migrate(db: SupportSQLiteDatabase) = ASSESSMENT_7_TO_8.forEach(db::execSQL)
 }
+
+internal const val ASSESSMENT_8_TO_9 =
+    "ALTER TABLE assessment_schedule ADD COLUMN archived INTEGER NOT NULL DEFAULT 0"
+
+val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) = db.execSQL(ASSESSMENT_8_TO_9)
+}

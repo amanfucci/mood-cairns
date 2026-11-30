@@ -1,5 +1,6 @@
 package com.lcdcode.moodcairns.data.assessment
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -46,6 +47,7 @@ data class AssessmentSchedule(
     val startMinute: Int,
     val endMinute: Int,
     val randomize: Boolean,
+    @ColumnInfo(defaultValue = "0") val archived: Boolean = false,
 )
 
 @Serializable

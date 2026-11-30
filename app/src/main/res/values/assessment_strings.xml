@@ -53,7 +53,6 @@
     <string name="assessment_status_partial">Partial</string>
     <string name="assessment_status_skipped">Skipped</string>
     <string name="assessment_status_expired">Missed</string>
-    <string name="assessment_status_cancelled">Cancelled</string>
     <string name="assessment_status_notified">Reminded</string>
     <string name="assessment_source_manual">Manual</string>
     <string name="assessment_source_scheduled">Planned</string>
@@ -126,6 +125,10 @@
     <string name="assessment_alarm_limits">Android may delay reminders, especially when the device is idle. Choose windows when you are available to answer.</string>
     <string name="assessment_add_schedule">Add schedule</string>
     <string name="assessment_edit_schedule">Edit schedule</string>
+    <string name="assessment_schedule_disabled">Disabled</string>
+    <string name="assessment_delete_schedule">Delete schedule</string>
+    <string name="assessment_delete_schedule_title">Delete this schedule?</string>
+    <string name="assessment_delete_schedule_body">This cancels its open prompts and future reminders. Saved drafts and assessments stay available.</string>
     <string name="assessment_schedule_active">Schedule enabled</string>
     <string name="assessment_schedule_start">Start %1\$s</string>
     <string name="assessment_schedule_end">End %1\$s</string>

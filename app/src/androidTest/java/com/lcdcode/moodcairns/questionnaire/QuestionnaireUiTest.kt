@@ -45,6 +45,10 @@ class QuestionnaireUiTest {
         waitFor(R.string.assessment_enable)
         ui.onNodeWithText(str(R.string.assessment_enable)).performScrollTo().performClick()
         waitFor(R.string.assessment_start)
+        verifyScheduleDeletion()
+        ui.onNodeWithText(str(R.string.assessment_start)).performClick()
+        waitFor(R.string.assessment_library)
+        waitFor(R.string.assessment_start)
         ui.onAllNodesWithText(str(R.string.assessment_start)).onLast().performScrollTo().performClick()
         ui.waitUntil(20_000) { ui.onAllNodesWithText("Today my mood is changeable.").fetchSemanticsNodes().isNotEmpty() }
 
@@ -83,10 +87,25 @@ class QuestionnaireUiTest {
         Log.i("AssessmentUiTest", "Confirmed the deep link stays private while locked")
     }
 
+    private fun verifyScheduleDeletion() {
+        ui.onNodeWithContentDescription(str(R.string.common_back)).performClick()
+        ui.onNodeWithText(str(R.string.assessment_settings)).performClick()
+        val schedule = hasText(str(R.string.assessment_schedule_fixed), substring = true)
+        ui.waitUntil(20_000) { ui.onAllNodes(schedule).fetchSemanticsNodes().isNotEmpty() }
+        ui.onNode(schedule).performScrollTo().performClick()
+        ui.onNodeWithText(str(R.string.assessment_delete_schedule)).performScrollTo().performClick()
+        ui.onNodeWithText(str(R.string.common_delete)).performClick()
+        ui.waitUntil(20_000) { ui.onAllNodes(schedule).fetchSemanticsNodes().isEmpty() }
+        ui.onNodeWithText(str(R.string.assessment_today)).performClick()
+        val promptPrefix = str(R.string.assessment_occurrence, "TIME", "STATUS").substringBefore("TIME")
+        val prompt = hasText(promptPrefix, substring = true)
+        ui.onNode(prompt).assertDoesNotExist()
+    }
+
     private fun waitFor(id: Int) {
         val value = str(id)
         ui.waitUntil(20_000) { ui.onAllNodesWithText(value).fetchSemanticsNodes().isNotEmpty() }
     }
 
-    private fun str(id: Int) = ui.activity.getString(id)
+    private fun str(id: Int, vararg args: Any) = ui.activity.getString(id, *args)
 }

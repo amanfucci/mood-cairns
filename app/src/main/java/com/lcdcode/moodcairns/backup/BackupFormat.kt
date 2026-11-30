@@ -13,7 +13,7 @@ import kotlinx.serialization.Serializable
  *
  * v3 added [tagCategories] (user-created categories). It is a real bump: a v2 reader
  * would drop every tag in a category it does not know, with no error.
- * v4 adds complete questionnaire history and configuration under the same envelope.
+ * v4 adds questionnaire history and configuration. v5 preserves deleted schedule identities.
  */
 @Serializable
 data class BackupFile(
@@ -35,7 +35,7 @@ data class BackupFile(
 ) {
     companion object {
         const val FIRST_VERSION_WITH_ASSESSMENTS = 4
-        const val CURRENT_VERSION = FIRST_VERSION_WITH_ASSESSMENTS
+        const val CURRENT_VERSION = 5
         const val FIRST_VERSION_WITH_CATEGORIES = 3
         val SUPPORTED_VERSIONS = 1..CURRENT_VERSION
     }

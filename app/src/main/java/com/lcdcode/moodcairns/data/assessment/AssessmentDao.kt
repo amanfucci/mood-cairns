@@ -58,4 +58,10 @@ interface AssessmentDao {
     @Query("SELECT * FROM prompt_occurrence WHERE id = :id") suspend fun occurrence(id: String): PromptOccurrence?
     @Insert suspend fun insertOccurrence(row: PromptOccurrence)
     @Update suspend fun updateOccurrence(row: PromptOccurrence)
+
+    @Query("""
+        UPDATE prompt_occurrence SET status = 'CANCELLED'
+        WHERE scheduleId = :scheduleId AND status IN ('PLANNED', 'FIRED') AND windowEnd > :now
+    """)
+    suspend fun cancelUnfinishedOccurrences(scheduleId: String, now: Long)
 }

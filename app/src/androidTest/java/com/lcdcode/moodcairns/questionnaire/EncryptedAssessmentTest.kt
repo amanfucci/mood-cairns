@@ -194,7 +194,7 @@ class EncryptedAssessmentTest {
             assertTrue(dao.sessions().isEmpty())
             repository.setPreference("iss") { it.copy(enabled = true) }
             val schedule = dao.schedules().single()
-            repository.saveSchedule(schedule.copy(enabled = false))
+            repository.deleteSchedule(schedule.id)
             scheduler.reconcileAssessments()
             val id = repository.start("iss")!!
             fill(repository, id, 100)
@@ -207,6 +207,7 @@ class EncryptedAssessmentTest {
             assertEquals(before, dao.backup())
             assertTrue(importer.importReplace(uri, secret) is ImportResult.Success)
             val after = dao.backup()
+            assertTrue(after.schedules.single().archived)
             val restored = before.sessions.single().copy(source = SessionSource.IMPORT, originalSource = SessionSource.MANUAL)
             assertEquals(before.copy(
                 sessions = listOf(restored),
@@ -221,6 +222,43 @@ class EncryptedAssessmentTest {
         } finally {
             scheduleDb.close()
         }
+    }
+
+    @Test
+    fun scheduleRemovalCancelsOpenPromptsAndPreservesCompletedHistory() = runBlocking<Unit> {
+        holder.open(key)
+        val dao = holder.database().assessmentDao()
+        val repository = AssessmentRepository(holder, registry, clock)
+        repository.setPreference("iss") { it.copy(enabled = true, reminders = true) }
+        val original = dao.schedules().single()
+        val day = clock.instant().atZone(clock.zone).toLocalDate().toString()
+        val first = repository.reconcile(emptyMap())!!.first { it.protocolDay == day }
+        val completed = repository.openOccurrence(first.id)!!
+        fill(repository, completed, 0)
+        assertEquals(SubmitResult.Saved, repository.submit(completed, false, false))
+
+        val second = original.copy(id = UUID.randomUUID().toString())
+        repository.saveSchedule(second)
+        val open = repository.reconcile(emptyMap())!!.first { it.scheduleId == second.id && it.protocolDay == day }
+        repository.saveSchedule(second.copy(enabled = false))
+        assertEquals(OccurrenceStatus.CANCELLED, dao.occurrence(open.id)?.status)
+        assertNull(repository.openOccurrence(open.id))
+        assertFalse(dao.schedule(second.id)!!.archived)
+        assertTrue(repository.reconcile(emptyMap())!!.none { it.scheduleId == second.id })
+
+        repository.saveSchedule(dao.schedule(second.id)!!.copy(enabled = true))
+        val reopened = repository.reconcile(emptyMap())!!.first { it.scheduleId == second.id && it.protocolDay == day }
+        val draft = repository.openOccurrence(reopened.id)!!
+        repository.answer(draft, "q1", 10)
+        repository.deleteSchedule(second.id)
+        repository.deleteSchedule(original.id)
+
+        assertTrue(dao.schedules().all { it.archived && !it.enabled })
+        assertEquals(OccurrenceStatus.CANCELLED, dao.occurrence(reopened.id)?.status)
+        assertEquals(OccurrenceStatus.COMPLETED, dao.occurrence(first.id)?.status)
+        assertEquals(completed, repository.openOccurrence(first.id))
+        assertEquals(10, dao.answers(draft).single().value)
+        assertTrue(repository.reconcile(emptyMap())!!.isEmpty())
     }
 
     private suspend fun fill(repository: AssessmentRepository, id: String, value: Int) {

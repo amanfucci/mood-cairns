@@ -16,8 +16,9 @@ An offline Android fork of [Mood Cairns](https://github.com/lcdcode/mood-cairns)
 - Open **Today → Start assessment**, enable the English ISS in the library, then answer its 15 scored items about the past 24 hours. Save a draft or explicitly submit it. Partial submissions display any missing scores.
 - View four ISS scores, review answers and track changes under **History** and **Analytics**. Extra assessments are allowed and can cover overlapping 24-hour windows.
 - Turn on reminders or ISS-derived patterns under **Settings**. Both are optional. Pattern display is for bipolar symptom self-monitoring. See the [instrument evidence and limitations](docs/instruments.md).
+- Edit a schedule in **Settings** to disable it temporarily or delete it. Either action removes its prompts from Today and keeps saved drafts and assessments.
 - Find the prior manual entry, charts, tags and journal under **Settings → Legacy mood tools**.
-- Open **Encrypted backup and restore** to protect or transfer data. Questionnaire-only merge is also available for v4 backups. Plaintext study exports require the existing plaintext export setting and an explicit file-picker action.
+- Open **Encrypted backup and restore** to protect or transfer data. Questionnaire-only merge is also available for backups from this fork. Plaintext study exports require the existing plaintext export setting and an explicit file-picker action.
 
 The additional clinical or research forms listed in the library remain unavailable pending source and rights review. Local JSON packs are limited to experimental instruments with a `local.` ID and no clinical classifier. See the [implementation audit](docs/implementation-audit.md) for behavior and test coverage.
 

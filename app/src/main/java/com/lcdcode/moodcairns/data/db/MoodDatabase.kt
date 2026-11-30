@@ -36,7 +36,7 @@ import com.lcdcode.moodcairns.data.entity.TagCategory
         DefinitionRow::class, InstrumentPreference::class, AssessmentSchedule::class, PromptOccurrence::class,
         AssessmentSession::class, AssessmentAnswer::class, AssessmentScore::class, AssessmentTag::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

@@ -247,6 +247,6 @@ class BackupContentsDecoderTest {
         ),
         tags = listOf(gym()),
         tagCategories = categories(),
-        assessments = AssessmentBackup().takeIf { version == BackupFile.CURRENT_VERSION },
+        assessments = AssessmentBackup().takeIf { version >= BackupFile.FIRST_VERSION_WITH_ASSESSMENTS },
     )
 }

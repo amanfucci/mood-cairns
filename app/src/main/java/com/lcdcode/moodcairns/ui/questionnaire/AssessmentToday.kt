@@ -50,7 +50,8 @@ fun AssessmentToday(
     val drafts = state.sessions.filter { it.status == SessionStatus.DRAFT }
     val scheduleById = state.schedules.associateBy { it.id }
     val relevant = state.occurrences.filter {
-        it.protocolDay == today.toString() || nowMs in it.windowStart until it.windowEnd
+        it.status != OccurrenceStatus.CANCELLED &&
+            (it.protocolDay == today.toString() || nowMs in it.windowStart until it.windowEnd)
     }
 
     LaunchedEffect(occurrenceLink) {
@@ -78,6 +79,7 @@ fun AssessmentToday(
         }
         for (occurrence in relevant) {
             val schedule = scheduleById[occurrence.scheduleId] ?: continue
+            if (!schedule.enabled || schedule.archived || state.preference(schedule.instrumentId)?.enabled != true) continue
             val instrument = formats[schedule.instrumentId]?.instrument ?: continue
             val linked = state.sessions.firstOrNull { it.occurrenceId == occurrence.id }
             val due = occurrence.status.active && nowMs in occurrence.windowStart until occurrence.windowEnd
@@ -85,7 +87,6 @@ fun AssessmentToday(
                 occurrence.status == OccurrenceStatus.COMPLETED -> R.string.assessment_status_complete
                 occurrence.status == OccurrenceStatus.SKIPPED -> R.string.assessment_status_skipped
                 occurrence.status == OccurrenceStatus.EXPIRED || (occurrence.status.active && nowMs >= occurrence.windowEnd) -> R.string.assessment_status_expired
-                occurrence.status == OccurrenceStatus.CANCELLED -> R.string.assessment_status_cancelled
                 occurrence.status == OccurrenceStatus.FIRED -> R.string.assessment_status_notified
                 due -> R.string.assessment_schedule_due
                 else -> R.string.assessment_schedule_upcoming
@@ -121,7 +122,7 @@ fun AssessmentToday(
             completed.groupBy { it.definitionHash }.forEach { (hash, records) ->
                 val instrument = state.definitions[hash]?.instrument ?: return@forEach
                 if (instrument.instrumentId == "iss") {
-                    val plannedCompleted = relevant.filter { it.status == OccurrenceStatus.COMPLETED }.mapTo(HashSet()) { it.id }
+                    val plannedCompleted = state.occurrences.filter { it.status == OccurrenceStatus.COMPLETED }.mapTo(HashSet()) { it.id }
                     val preferred = preferredIssDaily(records.filter {
                         it.occurrenceId == null || it.occurrenceId in plannedCompleted
                     }, { it.occurrenceId != null }, { it.completedAt ?: it.referenceAt })
@@ -232,6 +233,7 @@ fun AssessmentSettings(
     val error by model.error.collectAsStateWithLifecycle()
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { model.refresh() }
     var editing by remember { mutableStateOf<AssessmentSchedule?>(null) }
+    var deleting by remember { mutableStateOf<AssessmentSchedule?>(null) }
     var quietDialog by remember { mutableStateOf(false) }
     val global = state.preference(AssessmentRepository.MASTER_REMINDERS)
     AssessmentPage(R.string.assessment_settings, tab = AssessmentTab.SETTINGS, openTab = openTab) {
@@ -276,11 +278,11 @@ fun AssessmentSettings(
                 model.setReminder(id, enabled)
                 if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
-            for (schedule in state.schedules.filter { it.instrumentId == id }.sortedBy { it.startMinute }) {
+            for (schedule in state.schedules.filter { it.instrumentId == id && !it.archived }.sortedBy { it.startMinute }) {
                 TextButton(onClick = { editing = schedule }) {
                     val mode = if (schedule.randomize) R.string.assessment_schedule_random else R.string.assessment_schedule_fixed
                     Text(stringResource(R.string.assessment_schedule_time, assessmentClock(schedule.startMinute),
-                        assessmentClock(schedule.endMinute), stringResource(if (schedule.enabled) mode else R.string.assessment_status_cancelled)))
+                        assessmentClock(schedule.endMinute), stringResource(if (schedule.enabled) mode else R.string.assessment_schedule_disabled)))
                 }
             }
             TextButton(onClick = { editing = model.newSchedule(id) }) { Text(stringResource(R.string.assessment_add_schedule)) }
@@ -292,10 +294,32 @@ fun AssessmentSettings(
         quietDialog = false
     }
     editing?.let { schedule ->
-        EditSchedule(schedule, dismiss = { editing = null }, save = {
+        val delete: (() -> Unit)? = if (state.schedules.any { it.id == schedule.id && !it.archived }) {
+            {
+                editing = null
+                deleting = schedule
+            }
+        } else null
+        EditSchedule(schedule, dismiss = { editing = null }, delete = delete, save = {
             model.saveSchedule(it)
             editing = null
         })
+    }
+    deleting?.let { schedule ->
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text(stringResource(R.string.assessment_delete_schedule_title)) },
+            text = { Text(stringResource(R.string.assessment_delete_schedule_body)) },
+            dismissButton = {
+                TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.common_cancel)) }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    model.deleteSchedule(schedule.id)
+                    deleting = null
+                }) { Text(stringResource(R.string.common_delete)) }
+            },
+        )
     }
 }
 
@@ -337,7 +361,12 @@ private fun QuietHoursDialog(global: InstrumentPreference?, dismiss: () -> Unit,
 }
 
 @Composable
-private fun EditSchedule(original: AssessmentSchedule, dismiss: () -> Unit, save: (AssessmentSchedule) -> Unit) {
+private fun EditSchedule(
+    original: AssessmentSchedule,
+    dismiss: () -> Unit,
+    delete: (() -> Unit)?,
+    save: (AssessmentSchedule) -> Unit,
+) {
     var schedule by remember(original) { mutableStateOf(original) }
     val locale = currentLocale()
     val context = LocalContext.current
@@ -373,6 +402,9 @@ private fun EditSchedule(original: AssessmentSchedule, dismiss: () -> Unit, save
                     }
                 }
                 if (!valid) Text(stringResource(R.string.assessment_schedule_day_missing))
+                if (delete != null) {
+                    TextButton(onClick = delete) { Text(stringResource(R.string.assessment_delete_schedule)) }
+                }
             }
         },
         dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(R.string.common_cancel)) } },

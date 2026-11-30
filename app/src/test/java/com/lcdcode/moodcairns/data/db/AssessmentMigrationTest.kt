@@ -17,7 +17,7 @@ class AssessmentMigrationTest {
                 exec(migrated, "PRAGMA foreign_keys=ON")
                 exec(fresh, "PRAGMA foreign_keys=ON")
                 val legacy = schema(7)
-                val latest = schema(8)
+                val latest = schema(9)
                 install(migrated, legacy)
                 install(fresh, latest)
                 exec(migrated, MoodDbMigrationSql.seedScaleInsert(Seed.sleepScale))
@@ -27,6 +27,7 @@ class AssessmentMigrationTest {
                 exec(migrated, "INSERT INTO tag(id,name,category,sortOrder,columnIndex) VALUES (100,'Fixture','TEST',0,0)")
                 exec(migrated, "INSERT INTO entry_tag(entryId,tagId) VALUES (1,100)")
                 for (statement in ASSESSMENT_7_TO_8) exec(migrated, statement)
+                exec(migrated, ASSESSMENT_8_TO_9)
                 assertEquals(1, count(migrated, "SELECT COUNT(*) FROM entry WHERE note='Synthetic legacy note'"))
                 assertEquals(1, count(migrated, "SELECT COUNT(*) FROM entry_value WHERE value=6"))
                 assertEquals(1, count(migrated, "SELECT COUNT(*) FROM entry_tag WHERE tagId=100"))
@@ -45,6 +46,23 @@ class AssessmentMigrationTest {
                     exec(migrated, "INSERT INTO assessment_answer VALUES ('missing','q1',0,0)")
                 }
             }
+        }
+    }
+
+    @Test
+    fun migrationKeepsExistingScheduleVisibilityAndPromptHistory() {
+        Class.forName("org.sqlite.JDBC")
+        DriverManager.getConnection("jdbc:sqlite::memory:").use { db ->
+            exec(db, "PRAGMA foreign_keys=ON")
+            install(db, schema(8))
+            exec(db, "INSERT INTO assessment_schedule VALUES ('active','iss',1,1,127,60,120,0)")
+            exec(db, "INSERT INTO assessment_schedule VALUES ('paused','iss',2,0,127,60,120,0)")
+            exec(db, "INSERT INTO prompt_occurrence VALUES ('done','paused',1,'2026-11-30','UTC',100,200,100,'COMPLETED')")
+            exec(db, ASSESSMENT_8_TO_9)
+
+            assertEquals(1, count(db, "SELECT COUNT(*) FROM assessment_schedule WHERE enabled=1 AND archived=0"))
+            assertEquals(1, count(db, "SELECT COUNT(*) FROM assessment_schedule WHERE enabled=0 AND archived=0"))
+            assertEquals(1, count(db, "SELECT COUNT(*) FROM prompt_occurrence WHERE status='COMPLETED'"))
         }
     }
 

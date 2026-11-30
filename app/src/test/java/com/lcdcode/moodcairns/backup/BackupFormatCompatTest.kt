@@ -18,9 +18,9 @@ class BackupFormatCompatTest {
     private val json = Json { ignoreUnknownKeys = true }
 
     @Test
-    fun version_constants_cover_v1_through_v4() {
-        assertEquals(4, BackupFile.CURRENT_VERSION)
-        assertEquals(1..4, BackupFile.SUPPORTED_VERSIONS)
+    fun version_constants_cover_v1_through_v5() {
+        assertEquals(5, BackupFile.CURRENT_VERSION)
+        assertEquals(1..5, BackupFile.SUPPORTED_VERSIONS)
         assertEquals(3, BackupFile.FIRST_VERSION_WITH_CATEGORIES)
     }
 

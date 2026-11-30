@@ -106,6 +106,7 @@ class AssessmentOverviewModel @Inject constructor(
     fun masterReminders(enabled: Boolean) = change { repository.setMasterReminders(enabled) }
     fun quietHours(start: Int?, end: Int?) = change { repository.setQuietHours(start, end) }
     fun saveSchedule(schedule: AssessmentSchedule) = change { repository.saveSchedule(schedule) }
+    fun deleteSchedule(id: String) = change { repository.deleteSchedule(id) }
     fun skip(id: String) = change { repository.skipOccurrence(id) }
     fun snooze(id: String) = change { check(repository.snooze(id)) }
 
