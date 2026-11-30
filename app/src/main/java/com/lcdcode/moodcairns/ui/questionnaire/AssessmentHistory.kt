@@ -130,6 +130,7 @@ fun AssessmentHistory(
     }
     if (export) ResearchExportDialog({ export = false }) { useCsv ->
         export = false
+        model.prepareFilePicker()
         if (useCsv) csv.launch("assessments.csv") else json.launch("assessments.json")
     }
 }

@@ -176,6 +176,7 @@ fun AssessmentDetailScreen(back: () -> Unit, model: AssessmentDetailModel = hilt
     }
     if (export) ResearchExportDialog({ export = false }) { useCsv ->
         export = false
+        model.prepareFilePicker()
         if (useCsv) csv.launch("assessment.csv") else json.launch("assessment.json")
     }
     if (confirmation != null) {

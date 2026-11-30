@@ -12,6 +12,7 @@ import com.lcdcode.moodcairns.data.entity.Tag
 import com.lcdcode.moodcairns.questionnaire.FrozenInstrument
 import com.lcdcode.moodcairns.questionnaire.InstrumentRegistry
 import com.lcdcode.moodcairns.work.PromptScheduler
+import com.lcdcode.moodcairns.security.LockManager
 import com.lcdcode.moodcairns.security.LockRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -49,8 +50,11 @@ class AssessmentOverviewModel @Inject constructor(
     private val scheduler: PromptScheduler,
     private val researchExport: AssessmentResearchExport,
     private val lock: LockRepository,
+    private val lockManager: LockManager,
 ) : ViewModel() {
     val plaintextAllowed get() = lock.allowUnsafeExports
+
+    fun prepareFilePicker() = lockManager.suppressLockForFilePicker()
     private val actions = Mutex()
     val error = MutableStateFlow(false)
     val time = flow {
@@ -163,9 +167,12 @@ class AssessmentDetailModel @Inject constructor(
     private val scheduler: PromptScheduler,
     private val researchExport: AssessmentResearchExport,
     private val lock: LockRepository,
+    private val lockManager: LockManager,
 ) : ViewModel() {
     val id = checkNotNull(savedState.get<String>("sessionId"))
     val plaintextAllowed get() = lock.allowUnsafeExports
+
+    fun prepareFilePicker() = lockManager.suppressLockForFilePicker()
     private val actions = Mutex()
     val error = MutableStateFlow(false)
     val busy = MutableStateFlow(false)

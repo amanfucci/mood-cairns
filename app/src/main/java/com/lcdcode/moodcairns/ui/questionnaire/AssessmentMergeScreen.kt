@@ -15,6 +15,7 @@ import com.lcdcode.moodcairns.R
 import com.lcdcode.moodcairns.backup.AssessmentMerge
 import com.lcdcode.moodcairns.backup.AssessmentMergeResult
 import com.lcdcode.moodcairns.backup.MergeChoice
+import com.lcdcode.moodcairns.security.LockManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
@@ -23,9 +24,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @HiltViewModel
-class AssessmentMergeModel @Inject constructor(private val merger: AssessmentMerge) : ViewModel() {
+class AssessmentMergeModel @Inject constructor(
+    private val merger: AssessmentMerge,
+    private val lockManager: LockManager,
+) : ViewModel() {
     val result = MutableStateFlow<AssessmentMergeResult?>(null)
     val busy = MutableStateFlow(false)
+
+    fun prepareFilePicker() = lockManager.suppressLockForFilePicker()
 
     fun submit(uri: Uri, passphrase: CharArray, choice: MergeChoice) {
         if (busy.value) {
@@ -64,7 +70,10 @@ fun AssessmentMergeScreen(back: () -> Unit, model: AssessmentMergeModel = hiltVi
     }
     AssessmentPage(R.string.assessment_merge, back) {
         Text(stringResource(R.string.assessment_merge_notice))
-        Button(onClick = { picker.launch(arrayOf("*/*")) }, enabled = !busy) {
+        Button(onClick = {
+            model.prepareFilePicker()
+            picker.launch(arrayOf("*/*"))
+        }, enabled = !busy) {
             Text(stringResource(R.string.assessment_choose_backup))
         }
         val conflict = result == AssessmentMergeResult.Conflict

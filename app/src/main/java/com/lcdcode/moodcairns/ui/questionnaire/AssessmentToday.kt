@@ -198,7 +198,11 @@ fun AssessmentLibrary(
             text = { Text(stringResource(R.string.assessment_pack_notice)) },
             dismissButton = { TextButton(onClick = { importWarning = false }) { Text(stringResource(R.string.common_cancel)) } },
             confirmButton = {
-                TextButton(onClick = { importWarning = false; importPicker.launch(arrayOf("application/json", "text/plain")) }) {
+                TextButton(onClick = {
+                    importWarning = false
+                    model.prepareFilePicker()
+                    importPicker.launch(arrayOf("application/json", "text/plain"))
+                }) {
                     Text(stringResource(R.string.assessment_choose_pack))
                 }
             },
