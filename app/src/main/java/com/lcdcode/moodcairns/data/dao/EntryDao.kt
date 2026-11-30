@@ -55,6 +55,9 @@ interface EntryDao {
     @Query("SELECT * FROM entry ORDER BY recordedAt DESC")
     fun observeAll(): Flow<List<EntryWithValues>>
 
+    @Query("SELECT EXISTS(SELECT 1 FROM entry)")
+    fun observeHasEntries(): Flow<Boolean>
+
     @Transaction
     @Query(
         """

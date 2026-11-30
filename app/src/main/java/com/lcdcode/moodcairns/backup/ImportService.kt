@@ -7,6 +7,9 @@ import com.lcdcode.moodcairns.data.db.ScheduleDatabase
 import com.lcdcode.moodcairns.data.db.SeedTags
 import com.lcdcode.moodcairns.data.entity.EntryTag
 import com.lcdcode.moodcairns.data.entity.EntryValue
+import java.time.Clock
+import kotlinx.coroutines.CancellationException
+import com.lcdcode.moodcairns.work.PromptScheduler
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -16,17 +19,10 @@ class ImportService @Inject constructor(
     private val scheduleDb: ScheduleDatabase,
     private val moodHolder: MoodDatabaseHolder,
     private val serializer: BackupSerializer,
+    private val clock: Clock,
+    private val scheduler: PromptScheduler,
 ) {
-    /**
-     * Read JSON from [uri], decrypt with [pin], and replace all local data
-     * with its contents. The two physical databases (plaintext schedule +
-     * encrypted mood) are written under their own transactions; a failure in
-     * the mood-side write rolls that side back, but anything already committed
-     * to the schedule side will persist. That trade-off keeps each table's
-     * data on the right disk file without needing a cross-DB 2PC; in practice
-     * the schedule side is tiny (a handful of rows) and overwriting it
-     * idempotently is cheap on retry.
-     */
+    /** Authenticates and validates before replacing the encrypted mood database. */
     suspend fun importReplace(uri: Uri, secret: CharArray): ImportResult {
         val raw = try {
             reader.readText(uri)
@@ -39,7 +35,9 @@ class ImportService @Inject constructor(
             serializer.toEntities(file)
         } catch (e: BackupImportException) {
             return ImportResult.Failure(e.error)
-        } catch (_: Throwable) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
             // toEntities rejects bad timestamps, slots, etc. in a decrypted file. Its message
             // quotes the rejected value, so it is neither shown nor logged.
             return ImportResult.Failure(ImportError.Malformed(MalformedReason.CONTENTS_INVALID))
@@ -73,19 +71,24 @@ class ImportService @Inject constructor(
                         tagIds.filter { it in knownTagIds }.map { EntryTag(entryId = newId, tagId = it) },
                     )
                 }
+                entities.assessments?.let { moodDb.assessmentDao().restore(it, clock.millis()) }
+                // A failed legacy schedule write must also roll back mood and assessment rows.
+                scheduleDb.withTransaction {
+                    scheduleDb.clearAllTables()
+                    val windowDao = scheduleDb.promptWindowDao()
+                    for (w in entities.windows) windowDao.insert(w)
+                }
             }
-            scheduleDb.withTransaction {
-                scheduleDb.clearAllTables()
-                val windowDao = scheduleDb.promptWindowDao()
-                for (w in entities.windows) windowDao.insert(w)
-            }
+            scheduler.scheduleNow()
             ImportResult.Success(
                 scales = entities.scales.size,
                 windows = entities.windows.size,
                 entries = entities.entries.size,
                 tags = entities.tags.size,
             )
-        } catch (t: Throwable) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (t: Exception) {
             ImportResult.Failure(ImportError.WriteFailed(Diagnostic.of(t)))
         }
     }

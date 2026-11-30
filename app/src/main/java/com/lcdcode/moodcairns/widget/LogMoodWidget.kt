@@ -9,7 +9,6 @@ import android.content.Intent
 import android.widget.RemoteViews
 import com.lcdcode.moodcairns.MainActivity
 import com.lcdcode.moodcairns.R
-import com.lcdcode.moodcairns.data.entity.PromptSlot
 import com.lcdcode.moodcairns.notifications.PromptAlarmReceiver
 import com.lcdcode.moodcairns.settings.withAppLocale
 
@@ -30,14 +29,11 @@ class LogMoodWidget : AppWidgetProvider() {
         // The launcher inflates the layout with its own (system) language, so set the
         // text here, where the app language applies.
         val localized = context.withAppLocale()
-        views.setTextViewText(R.id.widget_title, localized.getString(R.string.widget_title))
-        views.setTextViewText(R.id.widget_subtitle, localized.getString(R.string.widget_subtitle))
+        views.setTextViewText(R.id.widget_title, localized.getString(R.string.assessment_widget_title))
+        views.setTextViewText(R.id.widget_subtitle, localized.getString(R.string.assessment_widget_subtitle))
         val intent = Intent(context, MainActivity::class.java).apply {
-            action = Intent.ACTION_VIEW
+            action = PromptAlarmReceiver.ACTION_OPEN_ASSESSMENT
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(PromptAlarmReceiver.EXTRA_FROM_NOTIFICATION, true)
-            putExtra(PromptAlarmReceiver.EXTRA_SLOT, PromptSlot.MANUAL.name)
-            putExtra(PromptAlarmReceiver.EXTRA_WINDOW_ID, -1L)
         }
         val pending = PendingIntent.getActivity(
             context,

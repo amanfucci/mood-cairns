@@ -10,6 +10,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+import java.time.Clock
 
 /**
  * Provides only the plaintext [ScheduleDatabase] at the DI graph level.
@@ -29,6 +30,9 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
+
+    @Provides
+    fun provideClock(): Clock = Clock.systemUTC()
 
     @Provides
     @Singleton

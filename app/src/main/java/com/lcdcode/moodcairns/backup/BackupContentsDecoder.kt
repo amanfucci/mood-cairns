@@ -42,7 +42,16 @@ internal class BackupContentsDecoder(private val json: Json) {
         if (version !in BackupFile.SUPPORTED_VERSIONS) {
             fail(ImportError.UnsupportedVersion(version))
         }
-        return decode(contents) { json.decodeFromJsonElement(BackupFile.serializer(), it) }
+        return decode(contents) {
+            val file = json.decodeFromJsonElement(BackupFile.serializer(), it)
+            if (version >= BackupFile.FIRST_VERSION_WITH_ASSESSMENTS) {
+                val strict = Json.decodeFromJsonElement(AssessmentBackup.serializer(), it.getValue("assessments"))
+                file.copy(assessments = strict)
+            } else {
+                require(file.assessments == null)
+                file
+            }
+        }
     }
 
     private fun decodeConfigFile(contents: JsonObject): ConfigFile {

@@ -1,5 +1,6 @@
 package com.lcdcode.moodcairns.backup
 
+import androidx.room.withTransaction
 import com.lcdcode.moodcairns.BuildConfig
 import com.lcdcode.moodcairns.data.dao.EntryWithValues
 import com.lcdcode.moodcairns.data.dao.PromptWindowDao
@@ -33,16 +34,21 @@ class BackupSerializer @Inject constructor(
 
     /** Encrypted JSON of every scale, window, tag, category, and entry. */
     suspend fun exportJson(passphrase: CharArray): String {
-        val file = BackupFile(
-            schemaVersion = BackupFile.CURRENT_VERSION,
-            exportedAt = Instant.now().toString(),
-            appVersion = appVersion(),
-            scales = scaleDao.observeAll().first().map(::toDto),
-            promptWindows = windowDao.observeAll().first().map(::toDto),
-            entries = entryDao.observeAll().first().map(::toDto),
-            tags = tagDao.observeAll().first().map(::toDto),
-            tagCategories = tagCategoryDao.all().map(::toDto),
-        )
+        val windows = windowDao.observeAll().first().map(::toDto)
+        val database = moodHolder.database()
+        val file = database.withTransaction {
+            BackupFile(
+                schemaVersion = BackupFile.CURRENT_VERSION,
+                exportedAt = Instant.now().toString(),
+                appVersion = appVersion(),
+                scales = scaleDao.observeAll().first().map(::toDto),
+                promptWindows = windows,
+                entries = entryDao.observeAll().first().map(::toDto),
+                tags = tagDao.observeAll().first().map(::toDto),
+                tagCategories = tagCategoryDao.all().map(::toDto),
+                assessments = database.assessmentDao().backup(),
+            )
+        }
         return encryptEnvelope(json.encodeToString(BackupFile.serializer(), file), passphrase)
     }
 
@@ -92,6 +98,11 @@ class BackupSerializer @Inject constructor(
     fun toEntities(file: BackupFile): BackupEntities {
         val categories = resolveCategories(file)
         val resolvedTags = resolveTags(file.tags, categories.mapTo(HashSet()) { it.id })
+        val assessment = file.assessments?.let { payload ->
+            payload.copy(tags = payload.tags.map {
+                it.copy(tagId = resolvedTags.replacedIds[it.tagId] ?: it.tagId)
+            }.distinct()).also { it.validate(resolvedTags.tags.mapTo(HashSet()) { tag -> tag.id }) }
+        }
         return BackupEntities(
             schemaVersion = file.schemaVersion,
             scales = file.scales.map { it.toEntity() },
@@ -99,6 +110,7 @@ class BackupSerializer @Inject constructor(
             tags = resolvedTags.tags,
             tagCategories = categories,
             entries = file.entries.map { e -> toBundle(e, resolvedTags.replacedIds) },
+            assessments = assessment,
         )
     }
 
@@ -161,6 +173,7 @@ data class BackupEntities(
     val tags: List<Tag>,
     val entries: List<EntryBundle>,
     val tagCategories: List<TagCategory>,
+    val assessments: AssessmentBackup?,
 )
 
 data class EntryBundle(

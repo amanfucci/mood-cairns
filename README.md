@@ -9,9 +9,17 @@
 
 </div>
 
-# Mood Cairns
+# Mood Cairns Assessment
 
-A private, fully offline Android mood tracker. Log how you're feeling against your own scales, with your own tags, in your own time windows, on your own device. View charts to track your feelings over time. Nothing is ever uploaded to any cloud service and there is no tracking. Backup sync, if you want to, is your responsibility (Syncthing works well - encrypted exported backups can be found in `Documents/MoodCairns/`).
+An offline Android fork of [Mood Cairns](https://github.com/lcdcode/mood-cairns). It uses the English Internal State Scale (ISS v2) for self-monitoring and keeps questionnaire sessions separate from the upstream manual mood scales and journal.
+
+- Open **Today → Start assessment**, enable the English ISS in the library, then answer its 15 scored items about the past 24 hours. Save a draft or explicitly submit it. Partial submissions display any missing scores.
+- View four ISS scores, review answers and track changes under **History** and **Analytics**. Extra assessments are allowed and can cover overlapping 24-hour windows.
+- Turn on reminders or ISS-derived patterns under **Settings**. Both are optional. Pattern display is for bipolar symptom self-monitoring. See the [instrument evidence and limitations](docs/instruments.md).
+- Find the prior manual entry, charts, tags and journal under **Settings → Legacy mood tools**.
+- Open **Encrypted backup and restore** to protect or transfer data. Questionnaire-only merge is also available for v4 backups. Plaintext study exports require the existing plaintext export setting and an explicit file-picker action.
+
+The additional clinical or research forms listed in the library remain unavailable pending source and rights review. Local JSON packs are limited to experimental instruments with a `local.` ID and no clinical classifier. See the [implementation audit](docs/implementation-audit.md) for behavior and test coverage.
 
 ## Notes about SDK and Methodology
 
@@ -19,13 +27,9 @@ This project was built targeting Android SDK 34 as it was developed as a proof o
 
 Termux aapt2 version does not yet support SDK 35 but this is a work in progress.
 
-## AI Declaration
+## AI declaration
 
-Written with assistance from Claude Code and Opus 4.7.
-
-**All code is human reviewed and approved.**
-
-For more information, see [AI-DECLARATION.md](AI-DECLARATION.md)
+The upstream AI disclosure is recorded in [AI-DECLARATION.md](AI-DECLARATION.md). Codex assisted with the questionnaire changes.
 
 ## What it does
 
@@ -100,7 +104,7 @@ Just open an issue and I will usually respond within 3 business days.
 ### Requirements
 
 - JDK 21
-- Android SDK with platform 34+ and build-tools 34+
+- Android SDK platform 34 and build-tools 34.0.0
 - Gradle 8.10+ (the wrapper handles this)
 
 ### Configure the SDK
@@ -111,36 +115,22 @@ Create `local.properties` in the repo root pointing at your Android SDK:
 sdk.dir=/path/to/your/android-sdk
 ```
 
-### Build a debug APK
+### Build and verify
 
-```
-./gradlew :app:assembleDebug
-```
-
-Output lands at:
-
-```
-app/build/outputs/apk/debug/mood-cairns-x.x.x-debug.apk
+```sh
+./gradlew :app:compileDebugKotlin :app:testDebugUnitTest :app:lintDebug
+./gradlew :app:verifyNoNetworkDebug :app:assembleDebug
+./gradlew :app:connectedDebugAndroidTest  # requires a running emulator or device
 ```
 
-This is what's used for personal-use installs — it's signed with the standard
-debug keystore but installs under the real `com.lcdcode.moodcairns` application id.
+The debug APK is written under `app/build/outputs/apk/debug/` and the [Android debug APK workflow](.github/workflows/android-apk.yml) publishes it as a build artifact. Local builds use the standard debug signing certificate for that workstation. Use a stable signing certificate for installs you intend to update over time.
 
-**NOTE:** If using your own build, you will need to uninstall any other version first - 
-      YOU WILL LOSE ANY DATA YOU HAVE LOGGED ALREADY, so back up first.
-
-### Useful Gradle tasks
-
-```
-./gradlew :app:compileDebugKotlin       # type-check only, fast iteration
-./gradlew :app:verifyNoNetworkDebug     # verify privacy guard
-./gradlew :app:assembleDebug            # build Debug APK
-```
+Install with `adb install -r path/to/debug.apk` or open the APK on your device. The fork uses `io.github.amanfucci.moodcairns` and can be installed alongside upstream Mood Cairns. For migration, create an encrypted backup in the old app and restore it from the fork's backup screen. Keep the old app and backup until you have checked your entries and tags. Journal backups are separate. Device-bound PIN and biometric credentials are configured separately in the fork. Older mood backups encrypted with a PIN can be opened with that PIN.
 
 ## Project layout
 
 ```
-app/src/main/java/com/moodcairns/
+app/src/main/java/com/lcdcode/moodcairns/
   MainActivity.kt              # Compose host, handles deep-link from notifications
   MoodApp.kt                   # hilt integration / notif setup
   backup/                      # Encrypted JSON export/import
@@ -153,7 +143,7 @@ app/src/main/java/com/moodcairns/
   work/                        # PromptScheduler + DailyScheduleWorker
 ```
 
-## Screenshots
+## Upstream legacy screens
 
 <div align="center">
 

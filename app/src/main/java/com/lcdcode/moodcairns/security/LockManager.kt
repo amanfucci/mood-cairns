@@ -583,7 +583,7 @@ class LockManager @Inject constructor(
      */
     private fun seedNewDatabases() {
         migrationScope.launch {
-            scheduleDb.promptWindowDao().insertAllIgnore(Seed.windows)
+            scheduleDb.promptWindowDao().insertAllIgnore(Seed.windows.map { it.copy(enabled = false) })
             moodHolder.scaleDao().insertAllIgnore(Seed.scales)
             moodHolder.tagCategoryDao().insertAllIgnore(SeedTagCategories.all)
             moodHolder.tagDao().insertAllIgnore(SeedTags.tags)

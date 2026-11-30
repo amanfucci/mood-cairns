@@ -9,6 +9,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.lcdcode.moodcairns.ui.questionnaire.*
 import com.lcdcode.moodcairns.data.entity.PromptSlot
 import com.lcdcode.moodcairns.ui.about.AboutScreen
 import com.lcdcode.moodcairns.ui.about.LicensesScreen
@@ -30,9 +31,18 @@ import com.lcdcode.moodcairns.ui.tags.TagListScreen
 import java.time.LocalDate
 
 data class NotificationEntryArgs(val slot: String, val windowId: Long?)
+data class AssessmentLink(val occurrenceId: String?)
 
 object Routes {
-    const val HOME = "home"
+    const val HOME = "legacy_home"
+    const val TODAY = "today"
+    const val ASSESSMENT_HISTORY = "assessment_history"
+    const val ANALYTICS = "assessment_analytics"
+    const val ASSESSMENT_SETTINGS = "assessment_settings"
+    const val LIBRARY = "assessment_library"
+    const val SESSION = "session"
+    const val OCCURRENCE = "occurrence"
+    const val ASSESSMENT_MERGE = "assessment_merge"
     const val HISTORY = "history"
     const val ENTRY = "entry"
     const val BACKUP = "backup"
@@ -75,17 +85,71 @@ fun AppNav(
     modifier: Modifier = Modifier,
     initialEntryArgs: NotificationEntryArgs? = null,
     onEntryArgsConsumed: () -> Unit = {},
+    assessmentLink: AssessmentLink? = null,
+    onAssessmentLinkConsumed: () -> Unit = {},
 ) {
     val nav = rememberNavController()
 
     LaunchedEffect(initialEntryArgs) {
         if (initialEntryArgs != null) {
-            nav.navigate(Routes.entryFromArgs(initialEntryArgs))
+            nav.navigate(Routes.HOME) { launchSingleTop = true }
+            nav.navigate(Routes.entryFromArgs(initialEntryArgs)) { launchSingleTop = true }
             onEntryArgsConsumed()
         }
     }
 
-    NavHost(navController = nav, startDestination = Routes.HOME, modifier = modifier) {
+    LaunchedEffect(assessmentLink) {
+        if (assessmentLink != null) {
+            val route = assessmentLink.occurrenceId?.let { "${Routes.OCCURRENCE}/$it" } ?: Routes.LIBRARY
+            nav.navigate(route) { launchSingleTop = true }
+            onAssessmentLinkConsumed()
+        }
+    }
+
+    val openTab: (AssessmentTab) -> Unit = { tab ->
+        val route = when (tab) {
+            AssessmentTab.TODAY -> Routes.TODAY
+            AssessmentTab.HISTORY -> Routes.ASSESSMENT_HISTORY
+            AssessmentTab.ANALYTICS -> Routes.ANALYTICS
+            AssessmentTab.SETTINGS -> Routes.ASSESSMENT_SETTINGS
+        }
+        nav.navigate(route) {
+            popUpTo(Routes.TODAY) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+    val library: () -> Unit = { nav.navigate(Routes.LIBRARY) { launchSingleTop = true } }
+    val openSession: (String) -> Unit = { id ->
+        nav.navigate("${Routes.SESSION}/$id") { launchSingleTop = true }
+    }
+
+    NavHost(navController = nav, startDestination = Routes.TODAY, modifier = modifier) {
+        composable(Routes.TODAY) { AssessmentToday(openTab, library, openSession) }
+        composable(Routes.ASSESSMENT_HISTORY) { AssessmentHistory(openTab, openSession) }
+        composable(Routes.ANALYTICS) { AssessmentAnalytics(openTab) }
+        composable(Routes.ASSESSMENT_SETTINGS) {
+            AssessmentSettings(openTab, library,
+                openLegacy = { nav.navigate(Routes.HOME) },
+                openBackup = { nav.navigate(Routes.BACKUP) },
+                openPrivacy = { nav.navigate(Routes.SETTINGS) },
+                openMerge = { nav.navigate(Routes.ASSESSMENT_MERGE) })
+        }
+        composable(Routes.LIBRARY) { AssessmentLibrary({ nav.popBackStack() }, openSession) }
+        composable(Routes.ASSESSMENT_MERGE) { AssessmentMergeScreen(back = { nav.popBackStack() }) }
+        composable("${Routes.SESSION}/{sessionId}",
+            arguments = listOf(navArgument("sessionId") { type = NavType.StringType })) {
+            AssessmentDetailScreen({ nav.popBackStack() })
+        }
+        composable("${Routes.OCCURRENCE}/{id}",
+            arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+            AssessmentToday(openTab, library, { id ->
+                nav.navigate("${Routes.SESSION}/$id") {
+                    popUpTo(entry.destination.id) { inclusive = true }
+                    launchSingleTop = true
+                }
+            }, occurrenceLink = entry.arguments?.getString("id"))
+        }
 
         composable(Routes.HOME) {
             HomeScreen(

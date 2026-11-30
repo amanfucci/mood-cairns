@@ -1,5 +1,10 @@
 package com.lcdcode.moodcairns.ui.settings
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,6 +78,12 @@ fun SettingsScreen(
     var showUnsafeExportWarning by remember { mutableStateOf(false) }
     var showScreenshotWarning by remember { mutableStateOf(false) }
     var showLanguagePicker by remember { mutableStateOf(false) }
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) viewModel.refresh()
+    }
+    val testPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) viewModel.fireTestNotification()
+    }
 
     if (showLanguagePicker) {
         LanguagePickerDialog(onDismiss = { showLanguagePicker = false })
@@ -145,7 +156,12 @@ fun SettingsScreen(
                 PromptWindowRow(
                     window = w,
                     onEdit = { onEditWindow(w.id) },
-                    onToggle = { viewModel.toggleWindowEnabled(w) },
+                    onToggle = {
+                        viewModel.toggleWindowEnabled(w)
+                        if (!w.enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    },
                 )
             }
             item {
@@ -305,7 +321,13 @@ fun SettingsScreen(
             item { SectionHeader(stringResource(R.string.settings_section_diagnostics)) }
             item {
                 OutlinedButton(
-                    onClick = viewModel::fireTestNotification,
+                    onClick = {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            testPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            viewModel.fireTestNotification()
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(

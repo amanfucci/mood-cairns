@@ -44,7 +44,6 @@ class DailyScheduleWorker @AssistedInject constructor(
                 action = PromptAlarmReceiver.ACTION_FIRE
                 putExtra(PromptAlarmReceiver.EXTRA_SLOT, window.slot.name)
                 putExtra(PromptAlarmReceiver.EXTRA_WINDOW_ID, window.id)
-                putExtra(PromptAlarmReceiver.EXTRA_LABEL, window.label)
             }
             return PendingIntent.getBroadcast(
                 context,

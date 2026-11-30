@@ -5,6 +5,7 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.util.Log
 import androidx.core.content.getSystemService
@@ -13,6 +14,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.lcdcode.moodcairns.BuildConfig
 import com.lcdcode.moodcairns.R
+import com.lcdcode.moodcairns.data.assessment.AssessmentRepository
 import com.lcdcode.moodcairns.data.dao.PromptWindowDao
 import com.lcdcode.moodcairns.data.entity.PromptWindow
 import com.lcdcode.moodcairns.notifications.PromptAlarmReceiver
@@ -23,6 +25,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -36,9 +40,12 @@ import kotlin.random.Random
 class PromptScheduler @Inject constructor(
     @ApplicationContext private val context: Context,
     private val windowDao: PromptWindowDao,
+    private val assessments: AssessmentRepository,
+    private val assessmentAlarms: AssessmentAlarmCache,
 ) {
     private val wm by lazy { WorkManager.getInstance(context) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val assessmentMutex = Mutex()
 
     /**
      * Register AlarmManager alarms for today's remaining prompts + tomorrow's prompts.
@@ -48,30 +55,63 @@ class PromptScheduler @Inject constructor(
      * can be batched or deferred by Doze.
      */
     fun scheduleNow() {
-        scope.launch {
-            val windows = windowDao.enabled()
-            val today = LocalDate.now()
-            if (BuildConfig.DEBUG) Log.i(TAG, "scheduleNow: ${windows.size} enabled windows")
-            for (day in listOf(today, today.plusDays(1))) {
-                for (w in windows) {
-                    val fireAt = pickFireTime(day, w) ?: continue
-                    setAlarm(day, w, fireAt)
-                }
+        scope.launch { scheduleNowBlocking() }
+    }
+
+    /** On boot and while locked re-arm the existing opaque assessment handles. */
+    suspend fun scheduleNowBlocking() {
+        reconcileAssessments()
+        val windows = windowDao.enabled()
+        val today = LocalDate.now()
+        for (day in listOf(today, today.plusDays(1))) {
+            for (window in windows) {
+                val fireAt = pickFireTime(day, window) ?: continue
+                setAlarm(day, window, fireAt)
             }
         }
     }
 
-    /** Suspending variant — used by [DailyScheduleWorker] so it can await completion. */
-    suspend fun scheduleNowBlocking() {
-        val windows = windowDao.enabled()
-        val today = LocalDate.now()
-        if (BuildConfig.DEBUG) Log.i(TAG, "scheduleNowBlocking: ${windows.size} enabled windows")
-        for (day in listOf(today, today.plusDays(1))) {
-            for (w in windows) {
-                val fireAt = pickFireTime(day, w) ?: continue
-                setAlarm(day, w, fireAt)
+    suspend fun reconcileAssessments() = assessmentMutex.withLock {
+        val alarmManager = context.getSystemService<AlarmManager>() ?: return@withLock
+        val now = assessments.now().toEpochMilli()
+        val cached = assessmentAlarms.current()
+        val fired = cached.filter { it.fired }.associate { it.id to it.planned }
+        val planned = try {
+            assessments.reconcile(fired)
+        } catch (_: IllegalStateException) {
+            // Unlock state can change between the database availability check and the query.
+            null
+        }
+        val handles = if (planned == null) {
+            cached
+        } else {
+            val (old, next) = assessmentAlarms.replace(planned, now)
+            val active = next.mapTo(HashSet()) { it.id }
+            old.filter { it.id !in active }.forEach { handle ->
+                alarmManager.cancel(assessmentIntent(handle))
+            }
+            next
+        }
+        handles.filter { !it.fired && it.deadline > now }.forEach { handle ->
+            try {
+                setWakeAlarm(alarmManager, maxOf(now, handle.planned), assessmentIntent(handle))
+            } catch (_: SecurityException) {
+                // Permission can change between checking it and the exact alarm call.
+                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, maxOf(now, handle.planned), assessmentIntent(handle))
             }
         }
+    }
+
+    private fun assessmentIntent(handle: AlarmHandle): PendingIntent {
+        val intent = Intent(context, PromptAlarmReceiver::class.java).apply {
+            action = PromptAlarmReceiver.ACTION_ASSESSMENT
+            data = Uri.fromParts("assessment-alarm", handle.id, null)
+            putExtra(PromptAlarmReceiver.EXTRA_OCCURRENCE, handle.id)
+            putExtra(PromptAlarmReceiver.EXTRA_PLANNED, handle.planned)
+        }
+        return PendingIntent.getBroadcast(
+            context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 
     /** Daily rollover so prompts keep scheduling without needing the app open. */
@@ -144,7 +184,7 @@ class PromptScheduler @Inject constructor(
             ) ?: continue
             alarmMgr.cancel(pi)
             pi.cancel()
-            if (BuildConfig.DEBUG) Log.i(TAG, "alarm cancelled: window=$windowId day=$day")
+            if (BuildConfig.DEBUG) Log.i(TAG, "Legacy alarm cancelled")
         }
     }
 
@@ -154,8 +194,7 @@ class PromptScheduler @Inject constructor(
         val pi = DailyScheduleWorker.pendingIntent(context, day, window)
         setWakeAlarm(alarmMgr, triggerMs, pi)
         if (BuildConfig.DEBUG) {
-            // Window label is user-supplied free text; keep it out of release logcat.
-            Log.i(TAG, "alarm set: ${window.label} day=$day at=$fireAt exact=${canExact(alarmMgr)}")
+            Log.i(TAG, "Legacy alarm registered")
         }
     }
 
