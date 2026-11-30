@@ -24,6 +24,8 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork && github.event.pull_request.head.repo.full_name != github.repository }}
       - name: Install Android SDK 34
         uses: android-actions/setup-android@v3
         with:
@@ -56,6 +58,8 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork && github.event.pull_request.head.repo.full_name != github.repository }}
       - name: Install Android SDK 34
         uses: android-actions/setup-android@v3
         with:
@@ -71,7 +75,10 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: ./gradlew :app:connectedDebugAndroidTest
+          script: >-
+            ./gradlew :app:connectedDebugAndroidTest ||
+            { adb logcat -d -s AssessmentUiTest:I AndroidRuntime:E ActivityTaskManager:W SQLiteLog:E;
+            exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

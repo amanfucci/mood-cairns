@@ -1,5 +1,6 @@
 package com.lcdcode.moodcairns.questionnaire
 
+import android.content.ContextWrapper
 import android.net.Uri
 import androidx.room.Room
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -30,9 +31,11 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class EncryptedAssessmentTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
-    private val context = instrumentation.context
-    private val registry = InstrumentRegistry(instrumentation.targetContext)
-    private val holder = MoodDatabaseHolder(context)
+    private val target = instrumentation.targetContext
+    private val registry = InstrumentRegistry(target)
+    private lateinit var fixtures: File
+    private lateinit var context: ContextWrapper
+    private lateinit var holder: MoodDatabaseHolder
     private val clock = Clock.fixed(
         java.time.LocalDate.of(2026, 11, 30).atTime(20, 0).atZone(ZoneId.systemDefault()).toInstant(),
         ZoneId.systemDefault(),
@@ -40,22 +43,27 @@ class EncryptedAssessmentTest {
     private val key = ByteArray(32) { (it + 1).toByte() }
 
     @Before
-    fun cleanDatabase() {
-        check(context.packageName != instrumentation.targetContext.packageName)
-        context.deleteDatabase(MoodDatabase.NAME)
+    fun createIsolatedDatabaseDirectory() {
+        fixtures = File(target.cacheDir, "assessment-tests-${UUID.randomUUID()}")
+        check(fixtures.mkdirs())
+        context = object : ContextWrapper(target) {
+            override fun getApplicationContext(): android.content.Context = this
+            override fun getDatabasePath(name: String): File = File(fixtures, name)
+        }
+        holder = MoodDatabaseHolder(context)
     }
 
     @After
     fun closeDatabase() {
-        holder.close()
-        context.deleteDatabase(MoodDatabase.NAME)
+        if (::holder.isInitialized) holder.close()
+        if (::fixtures.isInitialized) fixtures.deleteRecursively()
     }
 
     @Test
     fun upgradesActualUpstreamRoomSchemaInSqlCipher() = runBlocking<Unit> {
         SqlCipherLibs.load()
         val path = "${MoodDatabase::class.java.name}/7.json"
-        val schema = context.assets.open(path).bufferedReader().use { Json.parseToJsonElement(it.readText()) }
+        val schema = instrumentation.context.assets.open(path).bufferedReader().use { Json.parseToJsonElement(it.readText()) }
             .jsonObject.getValue("database").jsonObject
         val factory = SupportOpenHelperFactory(rawKeyPassphrase(key))
         val config = SupportSQLiteOpenHelper.Configuration.builder(context)
@@ -168,7 +176,7 @@ class EncryptedAssessmentTest {
             val scheduler = PromptScheduler(context, windowDao, repository, AssessmentAlarmCache(context))
             val importer = ImportService(BackupFileReader(context), scheduleDb, holder, serializer, clock, scheduler)
             val legacyJson = """{"schemaVersion":1,"exportedAt":"2026-11-30T00:00:00Z","appVersion":"fixture","scales":[{"id":1,"name":"Fixture","minValue":0,"maxValue":9,"step":1,"colorArgb":0,"isBuiltIn":false,"archived":false,"sortOrder":0}],"promptWindows":[],"entries":[{"id":1,"recordedAt":"2026-11-30T19:00:00Z","slot":"MANUAL","promptWindowId":null,"note":"Synthetic old entry","values":[{"scaleId":1,"value":6.0}]}]}"""
-            val file = File(context.cacheDir, "${UUID.randomUUID()}.enc")
+            val file = File(fixtures, "backup-fixture.enc")
             val uri = Uri.fromFile(file)
             val envelopes = EnvelopeCodec(Json)
             file.writeText(envelopes.encrypt(legacyJson, "1234".toCharArray(), 1000))
