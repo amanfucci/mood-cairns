@@ -113,11 +113,10 @@ class BackupSerializer @Inject constructor(
             tagCategories = categories,
             entries = file.entries.map { e -> toBundle(e, resolvedTags.replacedIds) },
             assessments = assessment,
-            abcEntries = if (file.schemaVersion >= BackupFile.FIRST_VERSION_WITH_ABC) {
-                val rows = file.abcEntries
+            abcEntries = file.abcEntries?.also { rows ->
                 require(rows.mapTo(HashSet()) { it.id }.size == rows.size)
-                rows.onEach(AbcEntry::validate)
-            } else null,
+                rows.forEach(AbcEntry::validate)
+            },
         )
     }
 

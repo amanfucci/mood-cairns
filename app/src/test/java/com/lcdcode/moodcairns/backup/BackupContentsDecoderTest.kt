@@ -9,6 +9,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -46,6 +47,18 @@ class BackupContentsDecoderTest {
         val backup = backupFile()
 
         assertEquals(backup, decoder.forFullRestore(encode(backup)))
+    }
+
+    @Test
+    fun full_restore_distinguishes_empty_abc_journal_from_older_or_incomplete_backup() {
+        val legacy = backupFile(version = 5)
+        assertNull(decoder.forFullRestore(encode(legacy)).abcEntries)
+
+        val current = backupFile()
+        assertTrue(decoder.forFullRestore(encode(current)).abcEntries!!.isEmpty())
+        val missing = current.copy(abcEntries = null)
+        assertEquals(ImportError.Malformed(MalformedReason.CONTENTS_INVALID),
+            importError { decoder.forFullRestore(encode(missing)) })
     }
 
     @Test
@@ -248,5 +261,6 @@ class BackupContentsDecoderTest {
         tags = listOf(gym()),
         tagCategories = categories(),
         assessments = AssessmentBackup().takeIf { version >= BackupFile.FIRST_VERSION_WITH_ASSESSMENTS },
+        abcEntries = if (version >= BackupFile.FIRST_VERSION_WITH_ABC) emptyList() else null,
     )
 }

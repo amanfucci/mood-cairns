@@ -44,6 +44,7 @@ internal class BackupContentsDecoder(private val json: Json) {
         }
         return decode(contents) {
             val file = json.decodeFromJsonElement(BackupFile.serializer(), it)
+            require((file.abcEntries != null) == (version >= BackupFile.FIRST_VERSION_WITH_ABC))
             if (version >= BackupFile.FIRST_VERSION_WITH_ASSESSMENTS) {
                 val strict = Json.decodeFromJsonElement(AssessmentBackup.serializer(), it.getValue("assessments"))
                 file.copy(assessments = strict)

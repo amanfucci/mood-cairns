@@ -73,7 +73,7 @@ that can sync a folder) at `Documents/MoodCairns/`.
 Mood Cairns is ready for translation: every on-screen string, including the names
 of the built-in tags, comes from Android string resources, and dates,
 times, and numbers follow each language's conventions. The language can be set in
-Settings → Privacy and storage → Language, or on first launch, independently of the phone's language.
+Settings → Privacy, lock and language → Language, or on first launch, independently of the phone's language.
 
 In addition to English, the app currently ships in German, Polish, Russian, Spanish, Swedish, and Ukrainian.
 Translations are welcome as pull requests; [TRANSLATING.md](TRANSLATING.md) explains how, 

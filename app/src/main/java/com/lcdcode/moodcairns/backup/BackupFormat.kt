@@ -34,7 +34,8 @@ data class BackupFile(
     val tagCategoryLabels: List<TagCategoryLabelDto> = emptyList(),
     val tagCategories: List<TagCategoryDto> = emptyList(),
     val assessments: AssessmentBackup? = null,
-    val abcEntries: List<AbcEntry> = emptyList(),
+    /** Absent in older backups. An explicit empty list in v6 replaces the journal. */
+    val abcEntries: List<AbcEntry>? = null,
 ) {
     companion object {
         const val FIRST_VERSION_WITH_ASSESSMENTS = 4

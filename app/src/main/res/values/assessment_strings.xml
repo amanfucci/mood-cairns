@@ -14,8 +14,8 @@
     <string name="assessment_intro_body">Assessments stay on this device. You can set a PIN and choose whether to get reminders. The available English questionnaire is for bipolar symptom self-monitoring. You choose whether to enable it.</string>
     <string name="assessment_storage_settings">Privacy, lock and language</string>
     <string name="assessment_backups">Encrypted backup and restore</string>
-    <string name="assessment_restore_all">Restore and replace all mood and questionnaire data</string>
-    <string name="assessment_restore_all_body">Restoring replaces all current mood and questionnaire data. Enter the backup passphrase, or the PIN used when an older backup was created.</string>
+    <string name="assessment_restore_all">Restore full encrypted backup</string>
+    <string name="assessment_restore_all_body">Restoring replaces mood and questionnaire data. Backups made with ABC Journal support also replace its entries. Enter the backup passphrase, or the PIN used for an older backup.</string>
     <string name="assessment_start">Start assessment</string>
     <string name="assessment_continue">Continue draft</string>
     <string name="assessment_schedule_due">Due now</string>

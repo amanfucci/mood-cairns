@@ -83,7 +83,7 @@ class AssessmentBackupTest {
         assertFalse(roundTrip(old).assessments!!.schedules.single().archived)
         val deleted = schedule.copy(archived = true)
         val current = old.copy(schemaVersion = BackupFile.CURRENT_VERSION,
-            assessments = payload.copy(schedules = listOf(deleted)))
+            assessments = payload.copy(schedules = listOf(deleted)), abcEntries = emptyList())
         assertEquals(deleted, roundTrip(current).assessments!!.schedules.single())
     }
 
