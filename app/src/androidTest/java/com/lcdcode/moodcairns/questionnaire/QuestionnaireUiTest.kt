@@ -68,11 +68,19 @@ class QuestionnaireUiTest {
                 action = PromptAlarmReceiver.ACTION_OPEN_ASSESSMENT
                 data = Uri.fromParts("assessment", "c0ef5052-6277-4e31-b22f-20a9c8b3cb2e", null)
             }
-            InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(activity, tap)
+            val launchIntent = activity.intent
+            try {
+                InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(activity, tap)
+            } finally {
+                // ActivityScenario matches lifecycle callbacks against the original launch intent.
+                // The tap is already queued by MainActivity when onNewIntent returns.
+                activity.intent = launchIntent
+            }
         }
         ui.onNodeWithText(str(R.string.lock_title)).assertExists()
         ui.onNodeWithText("Today I feel irritable.").assertDoesNotExist()
         ui.onNodeWithText("Activation").assertDoesNotExist()
+        Log.i("AssessmentUiTest", "Confirmed the deep link stays private while locked")
     }
 
     private fun waitFor(id: Int) {
