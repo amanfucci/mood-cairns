@@ -41,6 +41,7 @@ class QuestionnaireUiTest {
         ui.onNodeWithText(str(R.string.set_pin_save)).performClick()
         waitFor(R.string.assessment_start)
         Log.i("AssessmentUiTest", "Opened Today after PIN setup")
+        verifyAbcJournal()
         ui.onAllNodesWithText(str(R.string.assessment_start)).onLast().performClick()
         waitFor(R.string.assessment_enable)
         ui.onNodeWithText(str(R.string.assessment_enable)).performScrollTo().performClick()
@@ -85,6 +86,60 @@ class QuestionnaireUiTest {
         ui.onNodeWithText("Today I feel irritable.").assertDoesNotExist()
         ui.onNodeWithText("Activation").assertDoesNotExist()
         Log.i("AssessmentUiTest", "Confirmed the deep link stays private while locked")
+    }
+
+    private fun verifyAbcJournal() {
+        ui.onNodeWithText(str(R.string.abc_title)).performClick()
+        ui.onNodeWithText(str(R.string.abc_new)).performClick()
+        waitFor(R.string.abc_situation)
+        val situation = "A meeting started late"
+        val thought = "They forgot about me"
+        entryField(R.string.abc_situation, situation)
+        entryField(R.string.abc_thought, thought)
+        val fear = str(R.string.abc_emotion_fear)
+        val relief = str(R.string.abc_emotion_relief)
+        ui.onNodeWithText(fear).performScrollTo().performClick()
+        ui.onNodeWithText(relief).performScrollTo().performClick()
+        val link = hasText(str(R.string.abc_link_preview, thought, "Relief and Fear"))
+        ui.onNode(link).performScrollTo().assertIsDisplayed()
+        entryField(R.string.abc_evidence_against, "The invitation was still active")
+        ui.activityRule.scenario.recreate()
+        ui.onNodeWithText(fear).performScrollTo().assertIsSelected()
+        ui.onNodeWithText(relief).performScrollTo().assertIsSelected()
+        ui.onNodeWithText(str(R.string.common_save)).performClick()
+        ui.waitUntil(20_000) {
+            ui.onAllNodesWithText(situation).fetchSemanticsNodes().isNotEmpty()
+        }
+        ui.onNodeWithText(situation).performClick()
+        ui.onNodeWithText("The invitation was still active").assertExists()
+        entryField(R.string.abc_situation, "Edited meeting")
+        ui.onNodeWithText(str(R.string.common_save)).performClick()
+        ui.waitUntil(20_000) {
+            ui.onAllNodesWithText("Edited meeting").fetchSemanticsNodes().isNotEmpty()
+        }
+        ui.onNodeWithText("Edited meeting").performClick()
+        entryField(R.string.abc_situation, "Unsaved change")
+        ui.onNodeWithContentDescription(str(R.string.common_back)).performClick()
+        ui.onNodeWithText(str(R.string.abc_discard_action)).performClick()
+        ui.onNodeWithText("Edited meeting").performClick()
+        ui.onNodeWithText(str(R.string.abc_delete)).performScrollTo().performClick()
+        ui.onNodeWithText(str(R.string.common_delete)).performClick()
+        waitFor(R.string.abc_empty)
+
+        ui.onNodeWithText(str(R.string.assessment_settings)).performClick()
+        ui.onNodeWithText("Legacy mood tools").assertDoesNotExist()
+        ui.onNodeWithText(str(R.string.assessment_manage_tags)).performScrollTo().performClick()
+        ui.onNodeWithContentDescription(str(R.string.common_back)).performClick()
+        ui.onNodeWithText(str(R.string.assessment_today)).performClick()
+        Log.i("AssessmentUiTest", "Created, edited, discarded and deleted an ABC entry")
+    }
+
+    private fun entryField(label: Int, value: String) {
+        ui.onNode(hasText(str(label)) and hasSetTextAction()).performScrollTo().performTextReplacement(value)
+        ui.activityRule.scenario.onActivity { activity ->
+            activity.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                .hideSoftInputFromWindow(activity.window.decorView.windowToken, 0)
+        }
     }
 
     private fun verifyScheduleDeletion() {

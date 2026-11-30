@@ -12,8 +12,6 @@
     <string name="assessment_widget_subtitle">Open the questionnaire library</string>
     <string name="assessment_intro_title">Start with a questionnaire</string>
     <string name="assessment_intro_body">Assessments stay on this device. You can set a PIN and choose whether to get reminders. The available English questionnaire is for bipolar symptom self-monitoring. You choose whether to enable it.</string>
-    <string name="assessment_migration_notice">Your earlier mood entries are available under Settings → Legacy mood tools. They are kept separately from questionnaire results.</string>
-    <string name="assessment_legacy">Legacy mood tools</string>
     <string name="assessment_storage_settings">Privacy, lock and language</string>
     <string name="assessment_backups">Encrypted backup and restore</string>
     <string name="assessment_restore_all">Restore and replace all mood and questionnaire data</string>
@@ -111,7 +109,7 @@
     <string name="assessment_export_notice">A plaintext export contains sensitive answers and scores. The destination can read them. It cannot be used to restore an encrypted backup.</string>
     <string name="assessment_merge">Merge questionnaire backup</string>
     <string name="assessment_choose_backup">Choose encrypted backup</string>
-    <string name="assessment_merge_tags">Add the matching tag names and categories using Legacy mood tools, then retry the merge.</string>
+    <string name="assessment_merge_tags">Add the matching tag names and categories under Settings → Manage tags, then retry the merge.</string>
     <string name="assessment_merge_notice">Adds questionnaire records from an encrypted backup. Legacy records and local settings stay in place. If records with the same ID differ, the import stops and you can choose how to resolve the conflict.</string>
     <string name="assessment_merge_secret">Backup passphrase or old PIN</string>
     <string name="assessment_merge_conflict">Some questionnaire records share an ID but have different content. Choose which copies to keep or cancel the import.</string>
@@ -136,4 +134,5 @@
     <string name="assessment_schedule_fixed">At the start of the window</string>
     <string name="assessment_schedule_time">%1\$s–%2\$s · %3\$s</string>
     <string name="assessment_schedule_day_missing">Choose at least one day and different start and end times.</string>
+    <string name="assessment_manage_tags">Manage tags</string>
 </resources>

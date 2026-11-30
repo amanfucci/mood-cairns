@@ -1,6 +1,7 @@
 package com.lcdcode.moodcairns.backup
 
 import androidx.room.withTransaction
+import com.lcdcode.moodcairns.data.abc.AbcEntry
 import com.lcdcode.moodcairns.BuildConfig
 import com.lcdcode.moodcairns.data.dao.EntryWithValues
 import com.lcdcode.moodcairns.data.dao.PromptWindowDao
@@ -47,6 +48,7 @@ class BackupSerializer @Inject constructor(
                 tags = tagDao.observeAll().first().map(::toDto),
                 tagCategories = tagCategoryDao.all().map(::toDto),
                 assessments = database.assessmentDao().backup(),
+                abcEntries = database.abcEntryDao().all(),
             )
         }
         return encryptEnvelope(json.encodeToString(BackupFile.serializer(), file), passphrase)
@@ -111,6 +113,11 @@ class BackupSerializer @Inject constructor(
             tagCategories = categories,
             entries = file.entries.map { e -> toBundle(e, resolvedTags.replacedIds) },
             assessments = assessment,
+            abcEntries = if (file.schemaVersion >= BackupFile.FIRST_VERSION_WITH_ABC) {
+                val rows = file.abcEntries
+                require(rows.mapTo(HashSet()) { it.id }.size == rows.size)
+                rows.onEach(AbcEntry::validate)
+            } else null,
         )
     }
 
@@ -174,6 +181,7 @@ data class BackupEntities(
     val entries: List<EntryBundle>,
     val tagCategories: List<TagCategory>,
     val assessments: AssessmentBackup?,
+    val abcEntries: List<AbcEntry>?,
 )
 
 data class EntryBundle(

@@ -11,13 +11,14 @@
 
 # Mood Cairns Assessment
 
-An offline Android fork of [Mood Cairns](https://github.com/lcdcode/mood-cairns). It uses the English Internal State Scale (ISS v2) for self-monitoring and keeps questionnaire sessions separate from the upstream manual mood scales and journal.
+An offline Android fork of [Mood Cairns](https://github.com/lcdcode/mood-cairns). It supports offline questionnaire self-monitoring and structured reflection in the ABC Journal.
 
 - Open **Today → Start assessment**, enable the English ISS in the library, then answer its 15 scored items about the past 24 hours. Save a draft or explicitly submit it. Partial submissions display any missing scores.
 - View four ISS scores, review answers and track changes under **History** and **Analytics**. Extra assessments are allowed and can cover overlapping 24-hour windows.
 - Turn on reminders or ISS-derived patterns under **Settings**. Both are optional. Pattern display is for bipolar symptom self-monitoring. See the [instrument evidence and limitations](docs/instruments.md).
 - Edit a schedule in **Settings** to disable it temporarily or delete it. Either action removes its prompts from Today and keeps saved drafts and assessments.
-- Find the prior manual entry, charts, tags and journal under **Settings → Legacy mood tools**.
+- Open **ABC Journal** to record an activating event, explore an automatic thought, and link it to emotions and actions. Use **Confutation** to consider evidence and write a more balanced response. See the [ABC Journal guide](docs/abc-journal.md).
+- Open **Settings** for tags and the separate daily Markdown journal. Encrypted backups preserve earlier mood entries.
 - Open **Encrypted backup and restore** to protect or transfer data. Questionnaire-only merge is also available for backups from this fork. Plaintext study exports require the existing plaintext export setting and an explicit file-picker action.
 
 The additional clinical or research forms listed in the library remain unavailable pending source and rights review. Local JSON packs are limited to experimental instruments with a `local.` ID and no clinical classifier. See the [implementation audit](docs/implementation-audit.md) for behavior and test coverage.
@@ -30,18 +31,12 @@ Termux aapt2 version does not yet support SDK 35 but this is a work in progress.
 
 ## AI declaration
 
-The upstream AI disclosure is recorded in [AI-DECLARATION.md](AI-DECLARATION.md). Codex assisted with the questionnaire changes.
+The upstream AI disclosure is recorded in [AI-DECLARATION.md](AI-DECLARATION.md). Codex assisted with the questionnaire and ABC Journal changes.
 
 ## What it does
 
-- **Custom scales.** Five built-in scales (Happiness, Anxiety, Stress, Boredom,
-  Pain), each numeric and color-tagged. Add your own; archive the ones you
-  don't want.
-- **Prompt windows.** Define time-of-day windows (e.g. morning 08:00–12:00,
-  evening 18:00–20:00). The app fires one notification per window per day at
-  a randomized time inside it. Tap the notification to jump straight to the
-  log entry screen.
-- **History and charts.** Browse past entries, see per-scale trends over time.
+- **ABC Journal.** Record multiple reflections per day and revisit, edit, or delete them. The journal stores entries in the encrypted app database.
+- **Questionnaires.** Start manual assessments, set optional reminders, and view submitted results over time.
 - **Encrypted backups.** Manual export writes an AES-GCM-encrypted JSON file
   to `Documents/MoodCairns/`. The encryption key is derived from a backup
   passphrase you choose (minimum 8 characters) with PBKDF2-HMAC-SHA256 (600k
@@ -76,9 +71,9 @@ that can sync a folder) at `Documents/MoodCairns/`.
 ## Translations
 
 Mood Cairns is ready for translation: every on-screen string, including the names
-of the built-in scales and tags, comes from Android string resources, and dates,
+of the built-in tags, comes from Android string resources, and dates,
 times, and numbers follow each language's conventions. The language can be set in
-Settings → Language, or on first launch, independently of the phone's language.
+Settings → Privacy and storage → Language, or on first launch, independently of the phone's language.
 
 In addition to English, the app currently ships in German, Polish, Russian, Spanish, Swedish, and Ukrainian.
 Translations are welcome as pull requests; [TRANSLATING.md](TRANSLATING.md) explains how, 
@@ -126,7 +121,7 @@ sdk.dir=/path/to/your/android-sdk
 
 The debug APK is written under `app/build/outputs/apk/debug/` and the [Android debug APK workflow](.github/workflows/android-apk.yml) publishes it as a build artifact. Local builds use the standard debug signing certificate for that workstation. Use a stable signing certificate for installs you intend to update over time.
 
-Install with `adb install -r path/to/debug.apk` or open the APK on your device. The fork uses `io.github.amanfucci.moodcairns` and can be installed alongside upstream Mood Cairns. For migration, create an encrypted backup in the old app and restore it from the fork's backup screen. Keep the old app and backup until you have checked your entries and tags. Journal backups are separate. Device-bound PIN and biometric credentials are configured separately in the fork. Older mood backups encrypted with a PIN can be opened with that PIN.
+Install with `adb install -r path/to/debug.apk` or open the APK on your device. The fork uses `io.github.amanfucci.moodcairns` and can be installed alongside upstream Mood Cairns. For migration, create an encrypted backup in the old app and restore it from the fork's backup screen. Full encrypted backups include ABC entries. The daily Markdown journal uses a separate backup. Earlier manual mood records are retained and can be retrieved through legacy-compatible backup or CSV export. Device-bound PIN and biometric credentials are configured separately in the fork. Older mood backups encrypted with a PIN can be opened with that PIN.
 
 ## Project layout
 
@@ -139,44 +134,7 @@ app/src/main/java/com/lcdcode/moodcairns/
   notifications/               # PromptAlarmReceiver + channels
   receivers/                   # boot receiver
   security/                    # PIN hashing, lock state, db key crypto
-  ui/                          # Compose screens (entry, history, charts, settings, backup, lock)
-  widget/                      # Home-screen "Log mood" widget
+  ui/                          # Compose screens (ABC Journal, questionnaires, settings, backup, lock)
+  widget/                      # Home-screen "Start assessment" widget
   work/                        # PromptScheduler + DailyScheduleWorker
 ```
-
-## Upstream legacy screens
-
-<div align="center">
-
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Mood Cairns screenshot 1 - Entry screen with Mood scales" width="400">
-  <br>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Mood Cairns screenshot 2 - Top of Charts screen with chart type selectors" width="400">
-  <br>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="Mood Cairns screenshot 3 - Scrolled-down Charts screen showing chart key" width="400">
-  <br>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" alt="Mood Cairns screenshot 4 - Bottom of Entry screen showing Tags" width="400">
-  <br>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" alt="Mood Cairns screenshot 5 - History screen showing latest entries" width="400">
-  <br>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" alt="Mood Cairns screenshot 6 - Tags edit screen with reordering handles" width="400">
-  <br>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" alt="Mood Cairns screenshot 7 - Main menu screen" width="400">
-  <br>
-
-</div>
-
-## License
-
-Copyright (C) 2026 lcdcode
-
-Mood Cairns is free software: you can redistribute it and/or modify it under the terms 
-of the GNU General Public License as published by the Free Software Foundation, either 
-version 3 of the License, or (at your option) any later version. It is distributed 
-WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or 
-FITNESS FOR A PARTICULAR PURPOSE.
-
-See LICENSE for details.
-
-Bundled third-party components and their licenses are listed in
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), which is also shown in the app under
-About > Open-source licenses.

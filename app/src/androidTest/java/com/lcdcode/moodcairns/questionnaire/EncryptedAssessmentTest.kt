@@ -9,6 +9,8 @@ import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.lcdcode.moodcairns.backup.*
+import com.lcdcode.moodcairns.data.abc.AbcEntry
+import com.lcdcode.moodcairns.data.abc.AbcEmotion
 import com.lcdcode.moodcairns.data.assessment.*
 import com.lcdcode.moodcairns.data.db.*
 import com.lcdcode.moodcairns.work.AssessmentAlarmCache
@@ -99,6 +101,7 @@ class EncryptedAssessmentTest {
         holder.open(key)
         val db = holder.database()
         assertTrue(db.assessmentDao().sessions().isEmpty())
+        assertTrue(db.abcEntryDao().all().isEmpty())
         db.openHelper.readableDatabase.query("SELECT note FROM entry WHERE id=1").use {
             assertTrue(it.moveToFirst())
             assertEquals("Synthetic legacy fixture", it.getString(0))
@@ -182,14 +185,21 @@ class EncryptedAssessmentTest {
         try {
             val windowDao = scheduleDb.promptWindowDao()
             val serializer = BackupSerializer(holder, windowDao)
-            val scheduler = PromptScheduler(context, windowDao, repository, AssessmentAlarmCache(context))
+            val scheduler = PromptScheduler(context, repository, AssessmentAlarmCache(context))
             val importer = ImportService(BackupFileReader(context), scheduleDb, holder, serializer, clock, scheduler)
             val legacyJson = """{"schemaVersion":1,"exportedAt":"2026-11-30T00:00:00Z","appVersion":"fixture","scales":[{"id":1,"name":"Fixture","minValue":0,"maxValue":9,"step":1,"colorArgb":0,"isBuiltIn":false,"archived":false,"sortOrder":0}],"promptWindows":[],"entries":[{"id":1,"recordedAt":"2026-11-30T19:00:00Z","slot":"MANUAL","promptWindowId":null,"note":"Synthetic old entry","values":[{"scaleId":1,"value":6.0}]}]}"""
             val file = File(fixtures, "backup-fixture.enc")
             val uri = Uri.fromFile(file)
             val envelopes = EnvelopeCodec(Json)
+            val abc = holder.database().abcEntryDao()
+            val reflection = AbcEntry(UUID.randomUUID().toString(), clock.millis(),
+                activation = "Synthetic ABC situation", thought = "Synthetic ABC thought",
+                thoughtEmotionLink = "Synthetic link", balancedResponse = "Synthetic response",
+            ).toggle(AbcEmotion.FEAR).toggle(AbcEmotion.RELIEF)
+            abc.insert(reflection)
             file.writeText(envelopes.encrypt(legacyJson, "1234".toCharArray(), 1000))
             assertTrue(importer.importReplace(uri, "1234".toCharArray()) is ImportResult.Success)
+            assertEquals(listOf(reflection), abc.all())
             val dao = holder.database().assessmentDao()
             assertTrue(dao.sessions().isEmpty())
             repository.setPreference("iss") { it.copy(enabled = true) }
@@ -201,11 +211,19 @@ class EncryptedAssessmentTest {
             assertEquals(SubmitResult.Saved, repository.submit(id, false, false))
             val secret = "fixture-secret".toCharArray()
             val encrypted = serializer.exportJson(secret)
+            assertFalse(encrypted.contains(reflection.activation))
+            assertEquals(listOf(reflection), serializer.parse(encrypted, secret).abcEntries)
+            val edited = reflection.copy(consequence = "Synthetic edit")
+            assertEquals(1, abc.update(edited))
             file.writeText(encrypted)
             val before = dao.backup()
             assertTrue(importer.importReplace(uri, "bad secret".toCharArray()) is ImportResult.Failure)
             assertEquals(before, dao.backup())
+            assertEquals(listOf(edited), abc.all())
+            abc.delete(reflection.id)
+            assertTrue(abc.all().isEmpty())
             assertTrue(importer.importReplace(uri, secret) is ImportResult.Success)
+            assertEquals(reflection, abc.find(reflection.id))
             val after = dao.backup()
             assertTrue(after.schedules.single().archived)
             val restored = before.sessions.single().copy(source = SessionSource.IMPORT, originalSource = SessionSource.MANUAL)

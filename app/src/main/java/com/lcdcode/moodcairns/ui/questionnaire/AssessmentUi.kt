@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -35,6 +36,7 @@ enum class AssessmentTab(@StringRes val title: Int) {
     TODAY(R.string.assessment_today),
     HISTORY(R.string.assessment_history),
     ANALYTICS(R.string.assessment_analytics),
+    ABC(R.string.abc_title),
     SETTINGS(R.string.assessment_settings),
 }
 
@@ -46,14 +48,35 @@ internal fun AssessmentPage(
     tab: AssessmentTab? = null,
     openTab: (AssessmentTab) -> Unit = {},
     scrollKey: String? = null,
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = rememberScrollState()
     LaunchedEffect(scrollKey) { if (scrollKey != null) scroll.scrollTo(0) }
+    AssessmentScaffold(title, back, tab, openTab, actions) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).verticalScroll(scroll).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            content = content,
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun AssessmentScaffold(
+    @StringRes title: Int,
+    back: (() -> Unit)? = null,
+    tab: AssessmentTab? = null,
+    openTab: (AssessmentTab) -> Unit = {},
+    actions: @Composable RowScope.() -> Unit = {},
+    content: @Composable (PaddingValues) -> Unit,
+) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(title)) },
+                actions = actions,
                 navigationIcon = {
                     if (back != null) {
                         IconButton(onClick = back) {
@@ -68,18 +91,20 @@ internal fun AssessmentPage(
                 SecondaryTabRow(selectedTabIndex = tab.ordinal) {
                     AssessmentTab.entries.forEach { option ->
                         Tab(selected = tab == option, onClick = { openTab(option) },
-                            text = { Text(stringResource(option.title)) })
+                            text = {
+                                Text(
+                                    stringResource(option.title),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 2,
+                                )
+                            })
                     }
                 }
             }
         },
-    ) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(scroll).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            content = content,
-        )
-    }
+        content = content,
+    )
 }
 
 @Composable

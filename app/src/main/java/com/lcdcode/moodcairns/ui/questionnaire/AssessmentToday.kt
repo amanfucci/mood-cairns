@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lcdcode.moodcairns.R
 import com.lcdcode.moodcairns.data.assessment.*
@@ -34,6 +35,7 @@ fun AssessmentToday(
     openTab: (AssessmentTab) -> Unit,
     openLibrary: () -> Unit,
     openSession: (String) -> Unit,
+    openBackup: () -> Unit,
     occurrenceLink: String? = null,
     model: AssessmentOverviewModel = hiltViewModel(),
 ) {
@@ -43,7 +45,11 @@ fun AssessmentToday(
     val today = now.atZone(model.zone).toLocalDate()
     val nowMs = now.toEpochMilli()
     val showIntro by model.showIntroduction.collectAsStateWithLifecycle()
-    val legacyNotice by model.showLegacyNotice.collectAsStateWithLifecycle()
+    val backupReminderDue by model.backupReminderDue.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(Unit) {
+        model.refreshBackupReminder()
+        onPauseOrDispose {}
+    }
     val formats = state.available(model.registry).associateBy { it.instrument.instrumentId }
     val active = formats.values.filter { state.preference(it.instrument.instrumentId)?.enabled == true }
     val completed = state.sessions.filter { it.localDate == today.toString() && it.status != SessionStatus.DRAFT }
@@ -64,9 +70,16 @@ fun AssessmentToday(
             Text(stringResource(R.string.assessment_intro_body))
             TextButton(onClick = model::dismissIntroduction) { Text(stringResource(R.string.common_close)) }
         }
-        if (legacyNotice) {
-            Text(stringResource(R.string.assessment_migration_notice))
-            TextButton(onClick = model::dismissLegacyNotice) { Text(stringResource(R.string.common_close)) }
+        if (backupReminderDue) {
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.home_backup_reminder_title)) },
+                supportingContent = {
+                    TextButton(onClick = openBackup) { Text(stringResource(R.string.assessment_backups)) }
+                },
+                trailingContent = {
+                    TextButton(onClick = model::dismissBackupReminder) { Text(stringResource(R.string.common_close)) }
+                },
+            )
         }
         Button(onClick = openLibrary) { Text(stringResource(R.string.assessment_start)) }
         if (drafts.isNotEmpty()) {
@@ -223,8 +236,11 @@ fun AssessmentLibrary(
 fun AssessmentSettings(
     openTab: (AssessmentTab) -> Unit,
     openLibrary: () -> Unit,
-    openLegacy: () -> Unit,
     openBackup: () -> Unit,
+    openTags: () -> Unit,
+    openJournal: () -> Unit,
+    openJournalHistory: () -> Unit,
+    openAbout: () -> Unit,
     openPrivacy: () -> Unit,
     openMerge: () -> Unit,
     model: AssessmentOverviewModel = hiltViewModel(),
@@ -236,12 +252,18 @@ fun AssessmentSettings(
     var deleting by remember { mutableStateOf<AssessmentSchedule?>(null) }
     var quietDialog by remember { mutableStateOf(false) }
     val global = state.preference(AssessmentRepository.MASTER_REMINDERS)
+    val journalEnabled by model.journalEnabled.collectAsStateWithLifecycle()
     AssessmentPage(R.string.assessment_settings, tab = AssessmentTab.SETTINGS, openTab = openTab) {
         ActionError(error)
         OutlinedButton(onClick = openLibrary) { Text(stringResource(R.string.assessment_library)) }
         OutlinedButton(onClick = openBackup) { Text(stringResource(R.string.assessment_backups)) }
         OutlinedButton(onClick = openPrivacy) { Text(stringResource(R.string.assessment_storage_settings)) }
-        OutlinedButton(onClick = openLegacy) { Text(stringResource(R.string.assessment_legacy)) }
+        OutlinedButton(onClick = openTags) { Text(stringResource(R.string.assessment_manage_tags)) }
+        if (journalEnabled) {
+            OutlinedButton(onClick = openJournal) { Text(stringResource(R.string.home_open_journal)) }
+            OutlinedButton(onClick = openJournalHistory) { Text(stringResource(R.string.journal_history_title)) }
+        }
+        OutlinedButton(onClick = openAbout) { Text(stringResource(R.string.home_about)) }
         OutlinedButton(onClick = openMerge) { Text(stringResource(R.string.assessment_merge)) }
         PreferenceSwitch(
             R.string.assessment_master_reminders,

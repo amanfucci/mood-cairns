@@ -23,9 +23,7 @@ import java.time.Clock
  * `moodHolder.scaleDao()` / `moodHolder.entryDao()` — see [LockManager] for
  * when the holder is open.
  *
- * Seeding of default scales + prompt windows is also intentionally moved out
- * of the Room onCreate callback and into LockManager.completeSetup so that the
- * fresh-install path and the legacy-migration path don't race over seed rows.
+ * The schedule database is retained for reading and writing older backup formats.
  */
 @Module
 @InstallIn(SingletonComponent::class)

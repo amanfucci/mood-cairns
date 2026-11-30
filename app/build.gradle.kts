@@ -80,8 +80,8 @@ android {
         minSdk = 29
         targetSdk = 34
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 14
-        versionName = "1.4.0-assessment"
+        versionCode = 15
+        versionName = "1.5.0-abc"
         buildConfigField("String", "THIRD_PARTY_NOTICES_ASSET", "\"$THIRD_PARTY_NOTICES_ASSET\"")
         // Package only the languages the app ships. Library resources for other locales
         // are stripped.

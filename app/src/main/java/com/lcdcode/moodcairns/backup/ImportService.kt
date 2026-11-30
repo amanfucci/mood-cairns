@@ -46,13 +46,19 @@ class ImportService @Inject constructor(
         return try {
             val moodDb = moodHolder.database()
             moodDb.withTransaction {
+                val abcDao = moodDb.abcEntryDao()
+                // Older backups have no ABC section and must preserve local reflections.
+                val abcEntries = entities.abcEntries ?: abcDao.all()
                 moodDb.clearAllTables()
+                abcDao.insertAll(abcEntries)
                 val scaleDao = moodDb.scaleDao()
                 val entryDao = moodDb.entryDao()
                 val tagDao = moodDb.tagDao()
                 for (s in entities.scales) scaleDao.insert(s)
-                // Backups made before Sleep existed lack it.
-                scaleDao.insertSleepScaleIfMissing()
+                // Older backups may predate Sleep. Current backups can have no mood scales.
+                if (entities.schemaVersion < BackupFile.FIRST_VERSION_WITH_ABC) {
+                    scaleDao.insertSleepScaleIfMissing()
+                }
                 // Tags keep their original ids (like scales) so entry_tag links
                 // need no remapping. v1 backups predate tags entirely; seed the
                 // defaults so those users are not left with an empty tag list.

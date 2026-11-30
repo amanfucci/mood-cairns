@@ -12,6 +12,8 @@ import com.lcdcode.moodcairns.data.entity.Tag
 import com.lcdcode.moodcairns.questionnaire.FrozenInstrument
 import com.lcdcode.moodcairns.questionnaire.InstrumentRegistry
 import com.lcdcode.moodcairns.work.PromptScheduler
+import com.lcdcode.moodcairns.settings.BackupReminder
+import com.lcdcode.moodcairns.settings.JournalSettings
 import com.lcdcode.moodcairns.security.LockManager
 import com.lcdcode.moodcairns.security.LockRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -51,6 +53,8 @@ class AssessmentOverviewModel @Inject constructor(
     private val researchExport: AssessmentResearchExport,
     private val lock: LockRepository,
     private val lockManager: LockManager,
+    journalSettings: JournalSettings,
+    private val backupReminder: BackupReminder,
 ) : ViewModel() {
     val plaintextAllowed get() = lock.allowUnsafeExports
 
@@ -66,19 +70,15 @@ class AssessmentOverviewModel @Inject constructor(
 
     private val onboarding = context.getSharedPreferences("assessment_onboarding", Context.MODE_PRIVATE)
     val showIntroduction = MutableStateFlow(!onboarding.getBoolean("intro_dismissed", false))
-    private val migrationSeen = MutableStateFlow(onboarding.getBoolean("legacy_notice_dismissed", false))
-    val showLegacyNotice = combine(holder.entryDao().observeHasEntries(), migrationSeen) { hasEntries, seen ->
-        hasEntries && !seen
-    }.handleErrors(error).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    val journalEnabled = journalSettings.enabled
+    val backupReminderDue = backupReminder.due
+
+    fun refreshBackupReminder() = backupReminder.refresh()
+    fun dismissBackupReminder() = backupReminder.postpone()
 
     fun dismissIntroduction() {
         onboarding.edit().putBoolean("intro_dismissed", true).apply()
         showIntroduction.value = false
-    }
-
-    fun dismissLegacyNotice() {
-        onboarding.edit().putBoolean("legacy_notice_dismissed", true).apply()
-        migrationSeen.value = true
     }
 
     val now get() = repository.now()

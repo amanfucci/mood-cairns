@@ -26,7 +26,7 @@ class BootReceiver : BroadcastReceiver() {
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
             try {
                 scheduler.ensureDailyRolloverScheduled()
-                scheduler.scheduleNowBlocking()
+                scheduler.reconcileAssessments()
             } finally {
                 work.finish()
             }

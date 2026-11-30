@@ -22,51 +22,19 @@ class PromptAlarmReceiver : BroadcastReceiver() {
     @Inject lateinit var assessmentAlarms: AssessmentAlarmCache
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == ACTION_ASSESSMENT) {
-            val id = intent.getStringExtra(EXTRA_OCCURRENCE) ?: return
-            val planned = intent.getLongExtra(EXTRA_PLANNED, Long.MIN_VALUE)
-            val work = goAsync()
-            CoroutineScope(Dispatchers.IO).launch {
-                try {
-                    if (assessmentAlarms.claim(id, planned, System.currentTimeMillis())) {
-                        showAssessment(context, id)
-                    }
-                } finally {
-                    work.finish()
+        // Pending broadcasts from retired mood reminders have a different action.
+        if (intent.action != ACTION_ASSESSMENT) return
+        val id = intent.getStringExtra(EXTRA_OCCURRENCE) ?: return
+        val planned = intent.getLongExtra(EXTRA_PLANNED, Long.MIN_VALUE)
+        val work = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                if (assessmentAlarms.claim(id, planned, System.currentTimeMillis())) {
+                    showAssessment(context, id)
                 }
+            } finally {
+                work.finish()
             }
-            return
-        }
-        val slot = intent.getStringExtra(EXTRA_SLOT) ?: return
-        val windowId = intent.getLongExtra(EXTRA_WINDOW_ID, -1L)
-        val localized = context.withAppLocale()
-        val openAppIntent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
-            putExtra(EXTRA_SLOT, slot)
-            putExtra(EXTRA_WINDOW_ID, windowId)
-            putExtra(EXTRA_FROM_NOTIFICATION, true)
-        }
-        val contentIntent = PendingIntent.getActivity(
-            context,
-            windowId.toInt(),
-            openAppIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-
-        val notification = NotificationCompat.Builder(context, NotificationChannels.PROMPTS)
-            .setSmallIcon(android.R.drawable.ic_menu_edit)
-            .setContentTitle(localized.getString(R.string.notif_prompt_default_title))
-            .setContentText(localized.getString(R.string.notif_prompt_text))
-            .setAutoCancel(true)
-            .setContentIntent(contentIntent)
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .build()
-
-        val id = (windowId.takeIf { it >= 0 } ?: System.currentTimeMillis()).toInt()
-        try {
-            NotificationManagerCompat.from(context).notify(id, notification)
-        } catch (_: SecurityException) {
-            // POST_NOTIFICATIONS revoked; nothing to do.
         }
     }
 
@@ -100,11 +68,5 @@ class PromptAlarmReceiver : BroadcastReceiver() {
         const val ACTION_OPEN_ASSESSMENT = "com.lcdcode.moodcairns.action.OPEN_ASSESSMENT"
         const val EXTRA_OCCURRENCE = "occurrence"
         const val EXTRA_PLANNED = "planned"
-        const val ACTION_FIRE = "com.lcdcode.moodcairns.action.FIRE_PROMPT"
-
-        const val EXTRA_SLOT = "com.lcdcode.moodcairns.extra.SLOT"
-        const val EXTRA_WINDOW_ID = "com.lcdcode.moodcairns.extra.WINDOW_ID"
-        const val EXTRA_LABEL = "com.lcdcode.moodcairns.extra.LABEL"
-        const val EXTRA_FROM_NOTIFICATION = "com.lcdcode.moodcairns.extra.FROM_NOTIFICATION"
     }
 }

@@ -3,6 +3,7 @@ package com.lcdcode.moodcairns.ui
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -10,32 +11,26 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.lcdcode.moodcairns.ui.questionnaire.*
-import com.lcdcode.moodcairns.data.entity.PromptSlot
+import com.lcdcode.moodcairns.ui.abc.AbcEditorScreen
+import com.lcdcode.moodcairns.ui.abc.AbcJournalScreen
 import com.lcdcode.moodcairns.ui.about.AboutScreen
 import com.lcdcode.moodcairns.ui.about.LicensesScreen
 import com.lcdcode.moodcairns.ui.backup.BackupScreen
-import com.lcdcode.moodcairns.ui.charts.ChartsScreen
-import com.lcdcode.moodcairns.ui.entry.EntryScreen
-import com.lcdcode.moodcairns.ui.history.HistoryScreen
-import com.lcdcode.moodcairns.ui.home.HomeScreen
 import com.lcdcode.moodcairns.ui.journal.JournalHistoryScreen
 import com.lcdcode.moodcairns.ui.journal.JournalScreen
 import com.lcdcode.moodcairns.ui.journal.JournalViewModel
-import com.lcdcode.moodcairns.ui.scales.ScaleEditScreen
-import com.lcdcode.moodcairns.ui.scales.ScaleListScreen
 import com.lcdcode.moodcairns.ui.settings.ChangePinScreen
-import com.lcdcode.moodcairns.ui.settings.PromptWindowEditScreen
 import com.lcdcode.moodcairns.ui.settings.SettingsScreen
 import com.lcdcode.moodcairns.ui.tags.TagEditScreen
 import com.lcdcode.moodcairns.ui.tags.TagListScreen
 import java.time.LocalDate
 
-data class NotificationEntryArgs(val slot: String, val windowId: Long?)
 data class AssessmentLink(val occurrenceId: String?)
 
 object Routes {
-    const val HOME = "legacy_home"
     const val TODAY = "today"
+    const val ABC = "abc_journal"
+    const val ABC_EDITOR = "abc_editor"
     const val ASSESSMENT_HISTORY = "assessment_history"
     const val ANALYTICS = "assessment_analytics"
     const val ASSESSMENT_SETTINGS = "assessment_settings"
@@ -43,14 +38,8 @@ object Routes {
     const val SESSION = "session"
     const val OCCURRENCE = "occurrence"
     const val ASSESSMENT_MERGE = "assessment_merge"
-    const val HISTORY = "history"
-    const val ENTRY = "entry"
     const val BACKUP = "backup"
-    const val SCALES = "scales"
-    const val SCALE_EDIT = "scale_edit"
-    const val CHARTS = "charts"
     const val SETTINGS = "settings"
-    const val WINDOW_EDIT = "window_edit"
     const val CHANGE_PIN = "change_pin"
     const val TAGS = "tags"
     const val TAG_EDIT = "tag_edit"
@@ -62,41 +51,18 @@ object Routes {
     /** Today's page when [day] is null. */
     fun journal(day: LocalDate? = null) =
         "$JOURNAL?${JournalViewModel.ARG_DAY}=${day?.toString().orEmpty()}"
-    fun scaleEdit(id: Long? = null) = "$SCALE_EDIT?scaleId=${id ?: 0L}"
     fun tagEdit(id: Long? = null, categoryId: String? = null) =
         "$TAG_EDIT?tagId=${id ?: 0L}&category=${Uri.encode(categoryId.orEmpty())}"
-    fun windowEdit(id: Long? = null) = "$WINDOW_EDIT?windowId=${id ?: 0L}"
-
-    fun entry(
-        slot: PromptSlot = PromptSlot.MANUAL,
-        windowId: Long? = null,
-        recordedAt: Long? = null,
-        entryId: Long? = null,
-    ) = "$ENTRY?slot=${slot.name}&windowId=${windowId ?: -1L}&recordedAt=${recordedAt ?: -1L}&entryId=${entryId ?: -1L}&fromNotification=false"
-
-    fun entryEdit(entryId: Long) = entry(entryId = entryId)
-
-    fun entryFromArgs(args: NotificationEntryArgs) =
-        "$ENTRY?slot=${args.slot}&windowId=${args.windowId ?: -1L}&recordedAt=-1&entryId=-1&fromNotification=true"
 }
 
 @Composable
 fun AppNav(
     modifier: Modifier = Modifier,
-    initialEntryArgs: NotificationEntryArgs? = null,
-    onEntryArgsConsumed: () -> Unit = {},
     assessmentLink: AssessmentLink? = null,
     onAssessmentLinkConsumed: () -> Unit = {},
 ) {
-    val nav = rememberNavController()
-
-    LaunchedEffect(initialEntryArgs) {
-        if (initialEntryArgs != null) {
-            nav.navigate(Routes.HOME) { launchSingleTop = true }
-            nav.navigate(Routes.entryFromArgs(initialEntryArgs)) { launchSingleTop = true }
-            onEntryArgsConsumed()
-        }
-    }
+    // Start a new back stack after upgrading from builds with the retired destinations.
+    val nav = key("assessment-navigation-v2") { rememberNavController() }
 
     LaunchedEffect(assessmentLink) {
         if (assessmentLink != null) {
@@ -111,6 +77,7 @@ fun AppNav(
             AssessmentTab.TODAY -> Routes.TODAY
             AssessmentTab.HISTORY -> Routes.ASSESSMENT_HISTORY
             AssessmentTab.ANALYTICS -> Routes.ANALYTICS
+            AssessmentTab.ABC -> Routes.ABC
             AssessmentTab.SETTINGS -> Routes.ASSESSMENT_SETTINGS
         }
         nav.navigate(route) {
@@ -124,14 +91,28 @@ fun AppNav(
         nav.navigate("${Routes.SESSION}/$id") { launchSingleTop = true }
     }
 
+    val openBackup: () -> Unit = { nav.navigate(Routes.BACKUP) { launchSingleTop = true } }
+
     NavHost(navController = nav, startDestination = Routes.TODAY, modifier = modifier) {
-        composable(Routes.TODAY) { AssessmentToday(openTab, library, openSession) }
+        composable(Routes.TODAY) { AssessmentToday(openTab, library, openSession, openBackup) }
         composable(Routes.ASSESSMENT_HISTORY) { AssessmentHistory(openTab, openSession) }
         composable(Routes.ANALYTICS) { AssessmentAnalytics(openTab) }
+        composable(Routes.ABC) {
+            AbcJournalScreen(openTab, openEditor = { id ->
+                nav.navigate("${Routes.ABC_EDITOR}?abcId=${id.orEmpty()}") { launchSingleTop = true }
+            })
+        }
+        composable(
+            "${Routes.ABC_EDITOR}?abcId={abcId}",
+            arguments = listOf(navArgument("abcId") { type = NavType.StringType; defaultValue = "" }),
+        ) { AbcEditorScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.ASSESSMENT_SETTINGS) {
             AssessmentSettings(openTab, library,
-                openLegacy = { nav.navigate(Routes.HOME) },
-                openBackup = { nav.navigate(Routes.BACKUP) },
+                openBackup = openBackup,
+                openTags = { nav.navigate(Routes.TAGS) },
+                openJournal = { nav.navigate(Routes.journal()) },
+                openJournalHistory = { nav.navigate(Routes.JOURNAL_HISTORY) },
+                openAbout = { nav.navigate(Routes.ABOUT) },
                 openPrivacy = { nav.navigate(Routes.SETTINGS) },
                 openMerge = { nav.navigate(Routes.ASSESSMENT_MERGE) })
         }
@@ -148,22 +129,7 @@ fun AppNav(
                     popUpTo(entry.destination.id) { inclusive = true }
                     launchSingleTop = true
                 }
-            }, occurrenceLink = entry.arguments?.getString("id"))
-        }
-
-        composable(Routes.HOME) {
-            HomeScreen(
-                onLogNow = { nav.navigate(Routes.entry()) },
-                onHistory = { nav.navigate(Routes.HISTORY) },
-                onBackup = { nav.navigate(Routes.BACKUP) },
-                onScales = { nav.navigate(Routes.SCALES) },
-                onTags = { nav.navigate(Routes.TAGS) },
-                onCharts = { nav.navigate(Routes.CHARTS) },
-                onSettings = { nav.navigate(Routes.SETTINGS) },
-                onAbout = { nav.navigate(Routes.ABOUT) },
-                onOpenJournal = { nav.navigate(Routes.journal()) },
-                onJournalHistory = { nav.navigate(Routes.JOURNAL_HISTORY) },
-            )
+            }, openBackup, occurrenceLink = entry.arguments?.getString("id"))
         }
 
         composable(
@@ -196,26 +162,11 @@ fun AppNav(
             LicensesScreen(onBack = { nav.popBackStack() })
         }
 
-        composable(Routes.CHARTS) {
-            ChartsScreen(onBack = { nav.popBackStack() })
-        }
-
         composable(Routes.SETTINGS) {
             SettingsScreen(
                 onBack = { nav.popBackStack() },
-                onAddWindow = { nav.navigate(Routes.windowEdit()) },
-                onEditWindow = { id -> nav.navigate(Routes.windowEdit(id)) },
                 onChangePin = { nav.navigate(Routes.CHANGE_PIN) },
             )
-        }
-
-        composable(
-            route = "${Routes.WINDOW_EDIT}?windowId={windowId}",
-            arguments = listOf(
-                navArgument("windowId") { type = NavType.LongType; defaultValue = 0L },
-            ),
-        ) {
-            PromptWindowEditScreen(onBack = { nav.popBackStack() })
         }
 
         composable(Routes.CHANGE_PIN) {
@@ -224,23 +175,6 @@ fun AppNav(
 
         composable(Routes.BACKUP) {
             BackupScreen(onBack = { nav.popBackStack() })
-        }
-
-        composable(Routes.SCALES) {
-            ScaleListScreen(
-                onBack = { nav.popBackStack() },
-                onAdd = { nav.navigate(Routes.scaleEdit()) },
-                onEdit = { id -> nav.navigate(Routes.scaleEdit(id)) },
-            )
-        }
-
-        composable(
-            route = "${Routes.SCALE_EDIT}?scaleId={scaleId}",
-            arguments = listOf(
-                navArgument("scaleId") { type = NavType.LongType; defaultValue = 0L },
-            ),
-        ) {
-            ScaleEditScreen(onBack = { nav.popBackStack() })
         }
 
         composable(Routes.TAGS) {
@@ -259,35 +193,6 @@ fun AppNav(
             ),
         ) {
             TagEditScreen(onBack = { nav.popBackStack() })
-        }
-
-        composable(Routes.HISTORY) {
-            HistoryScreen(
-                onBack = { nav.popBackStack() },
-                onAddPast = { nav.navigate(Routes.entry()) },
-                onEdit = { id -> nav.navigate(Routes.entryEdit(id)) },
-            )
-        }
-
-        composable(
-            route = "${Routes.ENTRY}?slot={slot}&windowId={windowId}&recordedAt={recordedAt}&entryId={entryId}&fromNotification={fromNotification}",
-            arguments = listOf(
-                navArgument("slot") { type = NavType.StringType; defaultValue = PromptSlot.MANUAL.name },
-                navArgument("windowId") { type = NavType.LongType; defaultValue = -1L },
-                navArgument("recordedAt") { type = NavType.LongType; defaultValue = -1L },
-                navArgument("entryId") { type = NavType.LongType; defaultValue = -1L },
-                navArgument("fromNotification") { type = NavType.BoolType; defaultValue = false },
-            ),
-        ) {
-            EntryScreen(
-                onBack = { nav.popBackStack() },
-                onSaved = { nav.popBackStack(Routes.HOME, inclusive = false) },
-                // Back from the journal then lands on Home, as after a plain save.
-                onSavedOpenJournal = { day ->
-                    nav.popBackStack(Routes.HOME, inclusive = false)
-                    nav.navigate(Routes.journal(day))
-                },
-            )
         }
     }
 }
