@@ -1,6 +1,7 @@
 package com.lcdcode.moodcairns.questionnaire
 
 import android.content.ContextWrapper
+import android.content.SharedPreferences
 import android.net.Uri
 import androidx.room.Room
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -36,6 +37,7 @@ class EncryptedAssessmentTest {
     private lateinit var fixtures: File
     private lateinit var context: ContextWrapper
     private lateinit var holder: MoodDatabaseHolder
+    private val fixturePreferences = mutableSetOf<String>()
     private val clock = Clock.fixed(
         java.time.LocalDate.of(2026, 11, 30).atTime(20, 0).atZone(ZoneId.systemDefault()).toInstant(),
         ZoneId.systemDefault(),
@@ -49,6 +51,12 @@ class EncryptedAssessmentTest {
         context = object : ContextWrapper(target) {
             override fun getApplicationContext(): android.content.Context = this
             override fun getDatabasePath(name: String): File = File(fixtures, name)
+
+            override fun getSharedPreferences(name: String, mode: Int): SharedPreferences {
+                val isolatedName = "${fixtures.name}-$name"
+                fixturePreferences.add(isolatedName)
+                return target.getSharedPreferences(isolatedName, mode)
+            }
         }
         holder = MoodDatabaseHolder(context)
     }
@@ -56,6 +64,7 @@ class EncryptedAssessmentTest {
     @After
     fun closeDatabase() {
         if (::holder.isInitialized) holder.close()
+        fixturePreferences.forEach(target::deleteSharedPreferences)
         if (::fixtures.isInitialized) fixtures.deleteRecursively()
     }
 
@@ -184,6 +193,9 @@ class EncryptedAssessmentTest {
             val dao = holder.database().assessmentDao()
             assertTrue(dao.sessions().isEmpty())
             repository.setPreference("iss") { it.copy(enabled = true) }
+            val schedule = dao.schedules().single()
+            repository.saveSchedule(schedule.copy(enabled = false))
+            scheduler.reconcileAssessments()
             val id = repository.start("iss")!!
             fill(repository, id, 100)
             assertEquals(SubmitResult.Saved, repository.submit(id, false, false))
@@ -196,7 +208,12 @@ class EncryptedAssessmentTest {
             assertTrue(importer.importReplace(uri, secret) is ImportResult.Success)
             val after = dao.backup()
             val restored = before.sessions.single().copy(source = SessionSource.IMPORT, originalSource = SessionSource.MANUAL)
-            assertEquals(before.copy(sessions = listOf(restored)), after)
+            assertEquals(before.copy(
+                sessions = listOf(restored),
+                occurrences = before.occurrences.map {
+                    if (it.status.active && it.fireAt <= clock.millis()) it.copy(status = OccurrenceStatus.EXPIRED) else it
+                },
+            ), after)
             assertEquals(1, serializer.parse(encrypted, secret).entries.size)
             assertTrue(importer.importReplace(uri, secret) is ImportResult.Success)
             assertEquals(1, dao.sessions().size)

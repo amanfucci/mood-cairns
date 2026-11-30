@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.lcdcode.moodcairns.MainActivity
 import com.lcdcode.moodcairns.R
 import com.lcdcode.moodcairns.notifications.PromptAlarmReceiver
@@ -63,11 +64,11 @@ class QuestionnaireUiTest {
         waitFor(R.string.lock_title)
         Log.i("AssessmentUiTest", "Locked the running assessment")
         ui.activityRule.scenario.onActivity { activity ->
-            activity.onNewIntent(Intent(activity, MainActivity::class.java).apply {
+            val tap = Intent(activity, MainActivity::class.java).apply {
                 action = PromptAlarmReceiver.ACTION_OPEN_ASSESSMENT
                 data = Uri.fromParts("assessment", "c0ef5052-6277-4e31-b22f-20a9c8b3cb2e", null)
-                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
-            })
+            }
+            InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(activity, tap)
         }
         ui.onNodeWithText(str(R.string.lock_title)).assertExists()
         ui.onNodeWithText("Today I feel irritable.").assertDoesNotExist()
