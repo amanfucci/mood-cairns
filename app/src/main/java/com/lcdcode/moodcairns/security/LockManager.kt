@@ -5,8 +5,6 @@ import com.lcdcode.moodcairns.BuildConfig
 import com.lcdcode.moodcairns.data.db.JournalDatabaseHolder
 import com.lcdcode.moodcairns.data.db.LegacyMigrator
 import com.lcdcode.moodcairns.data.db.MoodDatabaseHolder
-import com.lcdcode.moodcairns.data.db.ScheduleDatabase
-import com.lcdcode.moodcairns.data.db.Seed
 import com.lcdcode.moodcairns.data.db.SeedTagCategories
 import com.lcdcode.moodcairns.data.db.SeedTags
 import kotlinx.coroutines.CoroutineScope
@@ -64,7 +62,6 @@ sealed interface PinVerifyResult {
 @Singleton
 class LockManager @Inject constructor(
     private val repo: LockRepository,
-    private val scheduleDb: ScheduleDatabase,
     private val moodHolder: MoodDatabaseHolder,
     private val journalHolder: JournalDatabaseHolder,
     private val migrator: LegacyMigrator,
@@ -577,14 +574,10 @@ class LockManager @Inject constructor(
     }
 
     /**
-     * Insert default scales + prompt windows into the just-created DBs. Only
-     * called on first-time setup; migration paths skip seeding because they
-     * preserve legacy rows verbatim.
+     * Seed tag categories and tags on first-time setup. Migration has its own seeding path.
      */
     private fun seedNewDatabases() {
         migrationScope.launch {
-            scheduleDb.promptWindowDao().insertAllIgnore(Seed.windows)
-            moodHolder.scaleDao().insertAllIgnore(Seed.scales)
             moodHolder.tagCategoryDao().insertAllIgnore(SeedTagCategories.all)
             moodHolder.tagDao().insertAllIgnore(SeedTags.tags)
         }

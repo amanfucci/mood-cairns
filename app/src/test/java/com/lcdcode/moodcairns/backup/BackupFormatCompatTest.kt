@@ -18,10 +18,10 @@ class BackupFormatCompatTest {
     private val json = Json { ignoreUnknownKeys = true }
 
     @Test
-    fun version_constants_cover_v1_through_v3() {
-        assertEquals(3, BackupFile.CURRENT_VERSION)
-        assertEquals(1..3, BackupFile.SUPPORTED_VERSIONS)
-        assertEquals(BackupFile.CURRENT_VERSION, BackupFile.FIRST_VERSION_WITH_CATEGORIES)
+    fun version_constants_cover_v1_through_v6() {
+        assertEquals(6, BackupFile.CURRENT_VERSION)
+        assertEquals(1..6, BackupFile.SUPPORTED_VERSIONS)
+        assertEquals(3, BackupFile.FIRST_VERSION_WITH_CATEGORIES)
     }
 
     @Test
@@ -34,7 +34,7 @@ class BackupFormatCompatTest {
     @Test
     fun v3_file_round_trips_categories_and_columns() {
         val original = BackupFile(
-            schemaVersion = BackupFile.CURRENT_VERSION,
+            schemaVersion = BackupFile.FIRST_VERSION_WITH_CATEGORIES,
             exportedAt = "2026-11-10T00:00:00Z",
             appVersion = "1.2.2",
             scales = emptyList(),
@@ -61,7 +61,7 @@ class BackupFormatCompatTest {
     @Test
     fun v3_file_does_not_write_the_v2_label_field() {
         val file = BackupFile(
-            schemaVersion = BackupFile.CURRENT_VERSION,
+            schemaVersion = BackupFile.FIRST_VERSION_WITH_CATEGORIES,
             exportedAt = "2026-11-10T00:00:00Z",
             appVersion = "1.2.2",
             scales = emptyList(),

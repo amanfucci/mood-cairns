@@ -1,15 +1,10 @@
 package com.lcdcode.moodcairns
 
-import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -17,8 +12,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.ContextCompat
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lcdcode.moodcairns.security.LockManager
@@ -27,7 +20,8 @@ import com.lcdcode.moodcairns.security.ScreenCaptureGate
 import com.lcdcode.moodcairns.security.shouldSecureWindow
 import com.lcdcode.moodcairns.settings.LocalizedSurfaces
 import com.lcdcode.moodcairns.ui.AppNav
-import com.lcdcode.moodcairns.ui.NotificationEntryArgs
+import com.lcdcode.moodcairns.ui.AssessmentLink
+import java.util.UUID
 import com.lcdcode.moodcairns.ui.lock.BiometricOfferHost
 import com.lcdcode.moodcairns.ui.lock.BootingScreen
 import com.lcdcode.moodcairns.ui.lock.LockScreen
@@ -35,7 +29,6 @@ import com.lcdcode.moodcairns.ui.lock.MigratingScreen
 import com.lcdcode.moodcairns.ui.lock.MigrationFailedScreen
 import com.lcdcode.moodcairns.ui.lock.SetPinScreen
 import com.lcdcode.moodcairns.ui.theme.MoodCairnsTheme
-import com.lcdcode.moodcairns.data.entity.PromptSlot
 import com.lcdcode.moodcairns.notifications.PromptAlarmReceiver
 import com.lcdcode.moodcairns.work.PromptScheduler
 import dagger.hilt.android.AndroidEntryPoint
@@ -53,7 +46,7 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var localizedSurfaces: LocalizedSurfaces
     @Inject lateinit var screenCaptureGate: ScreenCaptureGate
 
-    private val pendingEntryArgs = MutableStateFlow<NotificationEntryArgs?>(null)
+    private val pendingAssessment = MutableStateFlow<AssessmentLink?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,7 +60,7 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         // A language change recreates this activity; re-render text cached by the system.
         localizedSurfaces.refreshIfLanguageChanged()
-        pendingEntryArgs.value = readNotificationArgs(intent)
+        pendingAssessment.value = readAssessmentLink(intent)
         scheduler.ensureDailyRolloverScheduled()
 
         setContent {
@@ -87,23 +80,9 @@ class MainActivity : AppCompatActivity() {
                         }
                     }
 
-                    val pendingArgs by pendingEntryArgs.collectAsStateWithLifecycle()
-                    val ctx = LocalContext.current
-                    val notifPermLauncher = rememberLauncherForActivityResult(
-                        ActivityResultContracts.RequestPermission(),
-                    ) { /* granted or not, proceed either way */ }
-
+                    val assessmentLink by pendingAssessment.collectAsStateWithLifecycle()
                     LaunchedEffect(state) {
-                        if (state is LockState.Unlocked) {
-                            scheduler.scheduleNow()
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                val granted = ContextCompat.checkSelfPermission(
-                                    ctx,
-                                    Manifest.permission.POST_NOTIFICATIONS,
-                                ) == PackageManager.PERMISSION_GRANTED
-                                if (!granted) notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                            }
-                        }
+                        if (state is LockState.Unlocked) scheduler.scheduleNow()
                     }
 
                     // With adjustResize + edge-to-edge the window is not resized for the keyboard;
@@ -120,8 +99,14 @@ class MainActivity : AppCompatActivity() {
                             )
                             LockState.Unlocked -> {
                                 AppNav(
-                                    initialEntryArgs = pendingArgs,
-                                    onEntryArgsConsumed = { pendingEntryArgs.value = null },
+                                    assessmentLink = assessmentLink,
+                                    onAssessmentLinkConsumed = {
+                                        pendingAssessment.value = null
+                                        if (intent.action == PromptAlarmReceiver.ACTION_OPEN_ASSESSMENT) {
+                                            intent.action = null
+                                            intent.data = null
+                                        }
+                                    },
                                 )
                                 BiometricOfferHost()
                             }
@@ -135,12 +120,13 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        readNotificationArgs(intent)?.let { pendingEntryArgs.value = it }
+        readAssessmentLink(intent)?.let { pendingAssessment.value = it }
     }
 
     override fun onStart() {
         super.onStart()
         lockManager.onAppForegrounded()
+        scheduler.scheduleNow()
         // The capture window may have expired while the app was in the background.
         updateSecureFlag()
     }
@@ -167,17 +153,12 @@ class MainActivity : AppCompatActivity() {
         if (!isChangingConfigurations) lockManager.onAppBackgrounded()
     }
 
-    private fun readNotificationArgs(intent: Intent?): NotificationEntryArgs? {
-        if (intent == null) return null
-        if (!intent.getBooleanExtra(PromptAlarmReceiver.EXTRA_FROM_NOTIFICATION, false)) return null
-        val rawSlot = intent.getStringExtra(PromptAlarmReceiver.EXTRA_SLOT) ?: return null
-        // The activity is exported (required for the launcher icon), so any app on
-        // the device can call us with crafted extras. Validate the slot against the
-        // enum before passing it down — an unknown value would otherwise throw out
-        // of PromptSlot.valueOf later in EntryViewModel.
-        val validSlot = runCatching { PromptSlot.valueOf(rawSlot) }.getOrNull() ?: return null
-        val windowId = intent.getLongExtra(PromptAlarmReceiver.EXTRA_WINDOW_ID, -1L)
-        intent.removeExtra(PromptAlarmReceiver.EXTRA_FROM_NOTIFICATION)
-        return NotificationEntryArgs(slot = validSlot.name, windowId = windowId.takeIf { it >= 0 })
+    private fun readAssessmentLink(intent: Intent?): AssessmentLink? {
+        if (intent?.action != PromptAlarmReceiver.ACTION_OPEN_ASSESSMENT) return null
+        val data = intent.data ?: return AssessmentLink(null)
+        val id = data.schemeSpecificPart
+        return if (data.scheme == "assessment" &&
+            runCatching { UUID.fromString(id).toString() == id }.getOrDefault(false)
+        ) AssessmentLink(id) else null
     }
 }

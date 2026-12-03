@@ -1,26 +1,19 @@
 package com.lcdcode.moodcairns.ui.settings
 
-import androidx.compose.foundation.clickable
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -50,13 +43,10 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lcdcode.moodcairns.R
-import com.lcdcode.moodcairns.data.entity.PromptWindow
 import com.lcdcode.moodcairns.security.ScreenCaptureGate
+import com.lcdcode.moodcairns.ui.common.rememberSkeletonDateFormat
 import com.lcdcode.moodcairns.ui.common.UiText
 import com.lcdcode.moodcairns.ui.common.asString
-import com.lcdcode.moodcairns.ui.common.displayLabel
-import com.lcdcode.moodcairns.ui.common.displayNameRes
-import com.lcdcode.moodcairns.ui.common.rememberSkeletonDateFormat
 import java.time.Duration
 import java.time.LocalTime
 
@@ -64,8 +54,6 @@ import java.time.LocalTime
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
-    onAddWindow: () -> Unit,
-    onEditWindow: (Long) -> Unit,
     onChangePin: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -138,23 +126,6 @@ fun SettingsScreen(
         ) {
             item { SectionHeader(stringResource(R.string.settings_section_language)) }
             item { LanguageSettingRow(onClick = { showLanguagePicker = true }) }
-
-            item { HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp)) }
-            item { SectionHeader(stringResource(R.string.settings_section_prompt_windows)) }
-            items(state.windows, key = { "w-${it.id}" }) { w ->
-                PromptWindowRow(
-                    window = w,
-                    onEdit = { onEditWindow(w.id) },
-                    onToggle = { viewModel.toggleWindowEnabled(w) },
-                )
-            }
-            item {
-                OutlinedButton(onClick = onAddWindow, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Default.Add, contentDescription = null)
-                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                    Text(stringResource(R.string.settings_add_window))
-                }
-            }
 
             item { HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp)) }
             item { SectionHeader(stringResource(R.string.settings_section_security)) }
@@ -300,23 +271,6 @@ fun SettingsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-
-            item { HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp)) }
-            item { SectionHeader(stringResource(R.string.settings_section_diagnostics)) }
-            item {
-                OutlinedButton(
-                    onClick = viewModel::fireTestNotification,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(
-                        pluralStringResource(
-                            R.plurals.settings_test_notification,
-                            SettingsViewModel.TEST_NOTIFICATION_DELAY_SECONDS,
-                            SettingsViewModel.TEST_NOTIFICATION_DELAY_SECONDS,
-                        ),
-                    )
-                }
-            }
         }
     }
 }
@@ -381,41 +335,7 @@ private fun SectionHeader(text: String) {
     )
 }
 
-@Composable
-private fun PromptWindowRow(
-    window: PromptWindow,
-    onEdit: () -> Unit,
-    onToggle: () -> Unit,
-) {
-    val timeFmt = rememberSkeletonDateFormat("jm")
-    Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onEdit)) {
-        Row(
-            modifier = Modifier.padding(12.dp).fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(window.displayLabel(), style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    stringResource(
-                        R.string.settings_window_summary,
-                        timeFmt.format(window.startTime),
-                        timeFmt.format(window.endTime),
-                        stringResource(window.slot.displayNameRes()),
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Switch(checked = window.enabled, onCheckedChange = { onToggle() })
-            IconButton(onClick = onEdit) {
-                Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.common_edit))
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LockTimeoutSection(selectedMs: Long, onSelect: (Long) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

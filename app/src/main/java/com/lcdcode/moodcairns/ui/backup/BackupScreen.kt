@@ -147,6 +147,11 @@ fun BackupScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Text(
+                    stringResource(R.string.abc_backup_scope),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             item {
                 Button(
@@ -177,7 +182,7 @@ fun BackupScreen(
                     onClick = { pickBackupFile(importLauncher::launch) },
                     enabled = !state.busy,
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text(stringResource(R.string.backup_restore_mood)) }
+                ) { Text(stringResource(R.string.assessment_restore_all)) }
             }
             if (state.journalEnabled) {
                 item {
@@ -238,7 +243,7 @@ fun BackupScreen(
 private fun PassphraseDialog(mode: PinPromptMode, viewModel: BackupViewModel) {
     val (title, body) = when (mode) {
         PinPromptMode.Export -> R.string.backup_encrypt_title to R.string.backup_encrypt_body
-        PinPromptMode.Import -> R.string.backup_decrypt_title to R.string.backup_decrypt_body
+        PinPromptMode.Import -> R.string.backup_decrypt_title to R.string.assessment_restore_all_body
         PinPromptMode.ExportConfig ->
             R.string.backup_config_encrypt_title to R.string.backup_config_encrypt_body
         PinPromptMode.ImportConfig ->
