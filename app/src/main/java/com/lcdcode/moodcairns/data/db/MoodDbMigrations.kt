@@ -163,3 +163,18 @@ val MIGRATION_6_7: Migration = object : Migration(6, 7) {
         MoodDbMigrationSql.V6_TO_V7.forEach(db::execSQL)
     }
 }
+
+internal val ABC_ENTRY_MIGRATION_SQL = listOf(
+    "CREATE TABLE IF NOT EXISTS `abc_entry` (`id` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, " +
+        "`activation` TEXT NOT NULL, `thought` TEXT NOT NULL, `emotionKeys` TEXT NOT NULL, " +
+        "`otherEmotion` TEXT NOT NULL, `consequence` TEXT NOT NULL, `thoughtEmotionLink` TEXT NOT NULL, " +
+        "`supportingEvidence` TEXT NOT NULL, `conflictingEvidence` TEXT NOT NULL, " +
+        "`balancedResponse` TEXT NOT NULL, PRIMARY KEY(`id`))",
+    "CREATE INDEX IF NOT EXISTS `index_abc_entry_createdAt` ON `abc_entry` (`createdAt`)",
+)
+
+val MIGRATION_9_10 = object : Migration(9, 10) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        ABC_ENTRY_MIGRATION_SQL.forEach(db::execSQL)
+    }
+}

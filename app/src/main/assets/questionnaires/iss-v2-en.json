@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "instrumentId": "iss",
+  "definitionVersion": "2.0.0-15",
+  "scoringVersion": "bauer-2000-discrete-1",
+  "locale": "en",
+  "translationVersion": "1",
+  "title": "Internal State Scale (ISS v2)",
+  "recall": "PAST_24_HOURS",
+  "instructions": "For each of the following statements, please blacken the circle on the line that best describes the way you have felt over the past 24 hours. While there may have been some change during that time, try to give a single summary rating for each item.",
+  "citations": [
+    "https://pubmed.ncbi.nlm.nih.gov/1929771/",
+    "https://pubmed.ncbi.nlm.nih.gov/11252648/",
+    "https://depts.washington.edu/psychres/wordpress/wp-content/uploads/2017/09/internalstates_scale_ref.pdf",
+    "https://depts.washington.edu/psychres/wordpress/wp-content/uploads/2017/09/internalstates_scale.pdf"
+  ],
+  "population": "Studied in bipolar disorder; the 2000 replication primarily included male veterans.",
+  "limitations": "The multisite study found moderate agreement with clinician ratings. Thresholds may vary across sites and performance was weaker in some populations without bipolar disorder. These scores are for self-monitoring and cannot establish a diagnosis.",
+  "cadence": 1,
+  "releaseStatus": "READY",
+  "rights": {
+    "status": "PUBLIC_DOMAIN",
+    "source": "Bauer 2008 scoring key, page 2"
+  },
+  "responseFormats": {
+    "main": {
+      "type": "DISCRETE",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "anchors": {
+        "0": "Not at all / Rarely",
+        "100": "Very much so / Much of the time"
+      }
+    }
+  },
+  "items": [
+    {
+      "id": "q1",
+      "order": 1,
+      "text": "Today my mood is changeable.",
+      "response": "main"
+    },
+    {
+      "id": "q2",
+      "order": 2,
+      "text": "Today I feel irritable.",
+      "response": "main"
+    },
+    {
+      "id": "q3",
+      "order": 3,
+      "text": "Today I feel like a capable person.",
+      "response": "main"
+    },
+    {
+      "id": "q4",
+      "order": 4,
+      "text": "Today I feel like people are out to get me.",
+      "response": "main"
+    },
+    {
+      "id": "q5",
+      "order": 5,
+      "text": "Today I actually feel great inside.",
+      "response": "main"
+    },
+    {
+      "id": "q6",
+      "order": 6,
+      "text": "Today I feel impulsive.",
+      "response": "main"
+    },
+    {
+      "id": "q7",
+      "order": 7,
+      "text": "Today I feel depressed.",
+      "response": "main"
+    },
+    {
+      "id": "q8",
+      "order": 8,
+      "text": "Today my thoughts are going fast.",
+      "response": "main"
+    },
+    {
+      "id": "q9",
+      "order": 9,
+      "text": "Today it seems like nothing will ever work out for me.",
+      "response": "main"
+    },
+    {
+      "id": "q10",
+      "order": 10,
+      "text": "Today I feel overactive.",
+      "response": "main"
+    },
+    {
+      "id": "q11",
+      "order": 11,
+      "text": "Today I feel as if the world is against me.",
+      "response": "main"
+    },
+    {
+      "id": "q12",
+      "order": 12,
+      "text": "Today I feel \"sped up\" inside.",
+      "response": "main"
+    },
+    {
+      "id": "q13",
+      "order": 13,
+      "text": "Today I feel restless.",
+      "response": "main"
+    },
+    {
+      "id": "q14",
+      "order": 14,
+      "text": "Today I feel argumentative.",
+      "response": "main"
+    },
+    {
+      "id": "q15",
+      "order": 15,
+      "text": "Today I feel energized.",
+      "response": "main"
+    }
+  ],
+  "scores": [
+    {
+      "id": "activation",
+      "title": "Activation",
+      "method": "SUM",
+      "min": 0,
+      "max": 500,
+      "terms": [
+        {
+          "itemId": "q6"
+        },
+        {
+          "itemId": "q8"
+        },
+        {
+          "itemId": "q10"
+        },
+        {
+          "itemId": "q12"
+        },
+        {
+          "itemId": "q13"
+        }
+      ],
+      "interpretation": "Higher scores indicate greater endorsement of the five activation items."
+    },
+    {
+      "id": "well_being",
+      "title": "Well-being",
+      "method": "SUM",
+      "min": 0,
+      "max": 300,
+      "terms": [
+        {
+          "itemId": "q3"
+        },
+        {
+          "itemId": "q5"
+        },
+        {
+          "itemId": "q15"
+        }
+      ],
+      "interpretation": "Higher scores indicate greater self-rated well-being on these items."
+    },
+    {
+      "id": "perceived_conflict",
+      "title": "Perceived conflict",
+      "method": "SUM",
+      "min": 0,
+      "max": 500,
+      "terms": [
+        {
+          "itemId": "q1"
+        },
+        {
+          "itemId": "q2"
+        },
+        {
+          "itemId": "q4"
+        },
+        {
+          "itemId": "q11"
+        },
+        {
+          "itemId": "q14"
+        }
+      ],
+      "interpretation": "Higher scores indicate greater endorsement of the five perceived conflict items."
+    },
+    {
+      "id": "depression_index",
+      "title": "Depression index",
+      "method": "SUM",
+      "min": 0,
+      "max": 200,
+      "terms": [
+        {
+          "itemId": "q7"
+        },
+        {
+          "itemId": "q9"
+        }
+      ],
+      "interpretation": "Higher scores indicate greater endorsement of the two depressive-symptom items."
+    }
+  ],
+  "classifier": "ISS_BAUER_2000"
+}

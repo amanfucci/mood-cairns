@@ -10,7 +10,6 @@ import com.lcdcode.moodcairns.data.entity.PromptWindow
 import com.lcdcode.moodcairns.data.entity.Scale
 import com.lcdcode.moodcairns.data.entity.Tag
 import com.lcdcode.moodcairns.data.entity.TagCategory
-import com.lcdcode.moodcairns.work.PromptScheduler
 import kotlinx.coroutines.CancellationException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -29,7 +28,6 @@ class ConfigImportService @Inject constructor(
     private val serializer: BackupSerializer,
     private val moodHolder: MoodDatabaseHolder,
     private val scheduleDb: ScheduleDatabase,
-    private val scheduler: PromptScheduler,
 ) {
     suspend fun importConfig(uri: Uri, secret: CharArray): ConfigImportResult {
         val incoming = catchingFailures { serializer.parseConfig(reader.readText(uri), secret) }
@@ -47,7 +45,7 @@ class ConfigImportService @Inject constructor(
 
         // The setup is committed from here on, so a failure must not read as "nothing changed".
         return catchingFailures {
-            reschedulePrompts(applyWindows(incoming.windows))
+            applyWindows(incoming.windows)
             ConfigImportResult.Success(
                 scales = incoming.scales.size,
                 tags = incoming.tags.size,
@@ -75,8 +73,7 @@ class ConfigImportService @Inject constructor(
     }
 
     /**
-     * Plans against the state this transaction sees, so an entry logged meanwhile (for
-     * example from the widget) is counted, and applies the plan only if it is compatible.
+     * Plans against the current data within the transaction and applies only a compatible plan.
      */
     private suspend fun applyMoodConfig(incoming: ConfigEntities): MoodConfigPlan {
         val db = moodHolder.database()
@@ -150,8 +147,8 @@ class ConfigImportService @Inject constructor(
         }
     }
 
-    /** Replaces the prompt windows and returns the ones that existed before. */
-    private suspend fun applyWindows(incoming: List<PromptWindow>): List<PromptWindow> =
+    /** Retains window metadata for older backups. No alarms are scheduled from these rows. */
+    private suspend fun applyWindows(incoming: List<PromptWindow>) =
         scheduleDb.withTransaction {
             val dao = scheduleDb.promptWindowDao()
             val previous = dao.all()
@@ -159,17 +156,7 @@ class ConfigImportService @Inject constructor(
             for (id in changes.deleteIds) dao.deleteById(id)
             for (window in changes.updates) dao.update(window)
             for (window in changes.inserts) dao.insert(window)
-            previous
         }
-
-    /**
-     * [PromptScheduler.scheduleNow] only adds alarms, so the alarms armed for the old
-     * windows are cancelled first; otherwise a deleted or moved window would still fire.
-     */
-    private fun reschedulePrompts(previousWindows: List<PromptWindow>) {
-        for (window in previousWindows) scheduler.cancelForWindow(window.id)
-        scheduler.scheduleNow()
-    }
 }
 
 sealed interface ConfigImportResult {

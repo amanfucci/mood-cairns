@@ -3,6 +3,17 @@ package com.lcdcode.moodcairns.data.db
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.lcdcode.moodcairns.data.abc.AbcEntry
+import com.lcdcode.moodcairns.data.abc.AbcEntryDao
+import com.lcdcode.moodcairns.data.assessment.AssessmentDao
+import com.lcdcode.moodcairns.data.assessment.DefinitionRow
+import com.lcdcode.moodcairns.data.assessment.InstrumentPreference
+import com.lcdcode.moodcairns.data.assessment.AssessmentSchedule
+import com.lcdcode.moodcairns.data.assessment.PromptOccurrence
+import com.lcdcode.moodcairns.data.assessment.AssessmentSession
+import com.lcdcode.moodcairns.data.assessment.AssessmentAnswer
+import com.lcdcode.moodcairns.data.assessment.AssessmentScore
+import com.lcdcode.moodcairns.data.assessment.AssessmentTag
 import com.lcdcode.moodcairns.data.dao.EntryDao
 import com.lcdcode.moodcairns.data.dao.ScaleDao
 import com.lcdcode.moodcairns.data.dao.TagCategoryDao
@@ -24,12 +35,17 @@ import com.lcdcode.moodcairns.data.entity.TagCategory
     entities = [
         Scale::class, Entry::class, EntryValue::class, Tag::class, EntryTag::class,
         TagCategory::class,
+        DefinitionRow::class, InstrumentPreference::class, AssessmentSchedule::class, PromptOccurrence::class,
+        AssessmentSession::class, AssessmentAnswer::class, AssessmentScore::class, AssessmentTag::class,
+        AbcEntry::class,
     ],
-    version = 7,
+    version = 10,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
 abstract class MoodDatabase : RoomDatabase() {
+    abstract fun abcEntryDao(): AbcEntryDao
+    abstract fun assessmentDao(): AssessmentDao
     abstract fun scaleDao(): ScaleDao
     abstract fun entryDao(): EntryDao
     abstract fun tagDao(): TagDao

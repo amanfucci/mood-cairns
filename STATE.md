@@ -2,7 +2,7 @@
 
 Verified against GitHub on 2026-12-03. The SHAs below identify the branch tips immediately before this documentation handoff. Use `git rev-parse HEAD` for the checkout’s current SHA.
 
-This copy is on `main`. Its app tree remains the upstream-derived baseline. Use `questionnaire-assessment` for the fork-specific implementation described below.
+The consolidation brings the offline questionnaire and ABC Journal implementation to `main`. The table records the historical baselines before consolidation.
 
 | Branch | Pre-handoff SHA | Implementation |
 | --- | --- | --- |

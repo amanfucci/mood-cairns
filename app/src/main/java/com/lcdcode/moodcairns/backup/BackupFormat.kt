@@ -1,5 +1,6 @@
 package com.lcdcode.moodcairns.backup
 
+import com.lcdcode.moodcairns.data.abc.AbcEntry
 import kotlinx.serialization.Serializable
 
 /**
@@ -13,6 +14,8 @@ import kotlinx.serialization.Serializable
  *
  * v3 added [tagCategories] (user-created categories). It is a real bump: a v2 reader
  * would drop every tag in a category it does not know, with no error.
+ * v4 adds questionnaire history and configuration. v5 preserves deleted schedule identities.
+ * v6 includes structured ABC Journal records.
  */
 @Serializable
 data class BackupFile(
@@ -30,9 +33,14 @@ data class BackupFile(
     /** v2 only: custom names for the built-in categories. Read on import, never written. */
     val tagCategoryLabels: List<TagCategoryLabelDto> = emptyList(),
     val tagCategories: List<TagCategoryDto> = emptyList(),
+    val assessments: AssessmentBackup? = null,
+    /** Absent in older backups. An explicit empty list in v6 replaces the journal. */
+    val abcEntries: List<AbcEntry>? = null,
 ) {
     companion object {
-        const val CURRENT_VERSION = 3
+        const val FIRST_VERSION_WITH_ASSESSMENTS = 4
+        const val FIRST_VERSION_WITH_ABC = 6
+        const val CURRENT_VERSION = FIRST_VERSION_WITH_ABC
         const val FIRST_VERSION_WITH_CATEGORIES = 3
         val SUPPORTED_VERSIONS = 1..CURRENT_VERSION
     }

@@ -1,7 +1,6 @@
 package com.lcdcode.moodcairns.data.dao
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -20,12 +19,6 @@ interface PromptWindowDao {
     @Query("DELETE FROM prompt_window WHERE id = :id")
     suspend fun deleteById(id: Long)
 
-    @Query("SELECT * FROM prompt_window WHERE enabled = 1 ORDER BY startTime")
-    suspend fun enabled(): List<PromptWindow>
-
-    @Query("SELECT * FROM prompt_window WHERE id = :id")
-    suspend fun byId(id: Long): PromptWindow?
-
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(window: PromptWindow): Long
 
@@ -35,6 +28,4 @@ interface PromptWindowDao {
     @Update
     suspend fun update(window: PromptWindow)
 
-    @Delete
-    suspend fun delete(window: PromptWindow)
 }

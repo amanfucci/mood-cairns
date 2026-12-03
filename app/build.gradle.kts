@@ -76,11 +76,12 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.lcdcode.moodcairns"
+        applicationId = "io.github.amanfucci.moodcairns"
         minSdk = 29
         targetSdk = 34
-        versionCode = 13
-        versionName = "1.3.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        versionCode = 16
+        versionName = "1.5.1-abc"
         buildConfigField("String", "THIRD_PARTY_NOTICES_ASSET", "\"$THIRD_PARTY_NOTICES_ASSET\"")
         // Package only the languages the app ships. Library resources for other locales
         // are stripped.
@@ -136,6 +137,8 @@ android {
             isPseudoLocalesEnabled = true
         }
     }
+
+    sourceSets["androidTest"].assets.srcDir(file("schemas"))
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
@@ -235,6 +238,10 @@ dependencies {
     implementation(libs.commonmark.ext.gfm.strikethrough)
     implementation(libs.commonmark.ext.task.list.items)
 
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.junit)
     testImplementation(libs.junit)
     testImplementation(libs.sqlite.jdbc)
 }

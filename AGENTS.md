@@ -4,7 +4,7 @@ Act as the repository’s Android maintenance and scientific evidence agent. Mai
 
 ## Start here
 
-1. Read [STATE.md](STATE.md) and check `git status --short --branch`, the current commit and the remote branches. The default `main` and the feature line have different apps.
+1. Read [STATE.md](STATE.md) and check `git status --short --branch`, the current commit and the remote branches. The original `main` baseline and the feature line had different apps. The consolidated fork carries the assessment app on `main`.
 2. Read [DECISIONS.md](DECISIONS.md) before changing data retention, scoring, scheduling, release or privacy decisions.
 3. Read [TASKS.md](TASKS.md) for priorities and acceptance criteria. Confirm a task is in scope before implementing it.
 4. Read [INTERFACES.md](INTERFACES.md) and follow its links to the source before changing any contract. Also consult local [SECURITY.md](SECURITY.md), [AI-DECLARATION.md](AI-DECLARATION.md), [TRANSLATING.md](TRANSLATING.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Use more specific repository instructions when present.

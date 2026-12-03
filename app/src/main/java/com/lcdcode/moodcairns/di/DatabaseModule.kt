@@ -10,6 +10,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+import java.time.Clock
 
 /**
  * Provides only the plaintext [ScheduleDatabase] at the DI graph level.
@@ -22,13 +23,14 @@ import javax.inject.Singleton
  * `moodHolder.scaleDao()` / `moodHolder.entryDao()` — see [LockManager] for
  * when the holder is open.
  *
- * Seeding of default scales + prompt windows is also intentionally moved out
- * of the Room onCreate callback and into LockManager.completeSetup so that the
- * fresh-install path and the legacy-migration path don't race over seed rows.
+ * The schedule database is retained for reading and writing older backup formats.
  */
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
+
+    @Provides
+    fun provideClock(): Clock = Clock.systemUTC()
 
     @Provides
     @Singleton
