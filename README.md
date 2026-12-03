@@ -4,9 +4,9 @@
 
 # Mood Cairns Assessment
 
-**Mood Cairns Assessment is an intentionally divergent, offline Android fork of [Mood Cairns](https://github.com/lcdcode/mood-cairns).** It uses questionnaire-based self-monitoring and a structured ABC Journal for reflecting on thoughts and emotions. The fork’s app code is on [`questionnaire-assessment`](https://github.com/amanfucci/mood-cairns/tree/questionnaire-assessment). It has a separate Android application ID, `io.github.amanfucci.moodcairns`, and can be installed alongside the original app. [Compare the upstream baseline and the fork](https://github.com/amanfucci/mood-cairns/compare/9f9e439...questionnaire-assessment)
+**Mood Cairns Assessment is an intentionally divergent, offline Android fork of [Mood Cairns](https://github.com/lcdcode/mood-cairns).** It uses questionnaire-based self-monitoring and a structured ABC Journal for reflecting on thoughts and emotions. The assessment fork is maintained on [`main`](https://github.com/amanfucci/mood-cairns/tree/main). It has a separate Android application ID, `io.github.amanfucci.moodcairns`, and can be installed alongside the original app. [Compare the upstream baseline and the fork](https://github.com/amanfucci/mood-cairns/compare/9f9e439...main)
 
-[Download a fork debug APK from GitHub Actions](https://github.com/amanfucci/mood-cairns/actions/runs/46525994279/artifacts/15429178139) · [See the build and Android test results](https://github.com/amanfucci/mood-cairns/actions/runs/46525994279)
+[Versioned GitHub releases](https://github.com/amanfucci/mood-cairns/releases) · [Android APK build and test runs](https://github.com/amanfucci/mood-cairns/actions/workflows/android-apk.yml)
 
 ## Screenshots
 
@@ -75,7 +75,7 @@ Encrypted exports are written to `Documents/MoodCairns/`. The full backup uses A
 
 ## Install and build
 
-[GitHub releases](https://github.com/amanfucci/mood-cairns/releases) provide versioned downloads. The Actions build produces a **debug APK** for Android 10 (API 29) or later. Open the APK on your device or install it using `adb install -r path/to/debug.apk`. Android requires matching app signatures for an in-place update. Export your encrypted backups before replacing an installation signed with a different key. [Android app signing](https://developer.android.com/studio/publish/app-signing)
+[GitHub releases](https://github.com/amanfucci/mood-cairns/releases) provide versioned downloads. The Actions build produces a **debug APK** for Android 10 (API 29) or later. Open the APK on your device or install it using `adb install -r path/to/debug.apk`. Android requires matching app signatures for an in-place update. Debug APKs built on different runners can use different keys. Export both your encrypted data backup and any separate daily journal backup before replacing an installation signed with a different key. [Android app signing](https://developer.android.com/studio/publish/app-signing)
 
 The questionnaire and ABC Journal implementation is maintained on `main`. To build the fork locally, check out `main` or the desired release tag and use **JDK 21**, Android SDK **platform 34**, **build-tools 34.0.0**, and the included Gradle wrapper. Point `ANDROID_HOME` at the SDK or set `sdk.dir` in a local `local.properties`.
 
