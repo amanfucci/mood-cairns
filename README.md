@@ -93,6 +93,8 @@ This fork was developed with **OpenAI Codex** assistance. Codex helped design an
 
 ## Project and credits
 
+The fork changes were co-authored by [@amanfucci](https://github.com/amanfucci).
+
 The original Mood Cairns project supplies the Android foundation, including local storage, app locking, backup infrastructure, tags, and the daily Markdown journal. This fork uses Kotlin, Jetpack Compose, Room and SQLCipher, WorkManager and AlarmManager, and Kotlin serialization. [Upstream project](https://github.com/lcdcode/mood-cairns) · [Implementation audit](docs/implementation-audit.md)
 
 The interface inherits translations in German, Polish, Russian, Spanish, Swedish, and Ukrainian. New fork strings can fall back to English. Questionnaire languages are listed separately in the instrument catalog. [Translation guide](TRANSLATING.md)
