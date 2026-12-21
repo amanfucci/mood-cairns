@@ -116,7 +116,7 @@ Then run the unit tests and open a pull request.
 
 ### Store listing (optional)
 
-F-Droid shows a translated description when it finds one. Copy
+To prepare a translated store listing, copy
 `fastlane/metadata/android/en-US/` to a folder for your language and translate it.
 Use just the language code (for example `es/`) when the translation suits every
 region, or add a region (`pt-BR/`) when it does not:
@@ -125,8 +125,8 @@ region, or add a region (`pt-BR/`) when it does not:
 - `short_description.txt`: at most 80 characters
 - `full_description.txt`
 
-Skip `images/` (the English screenshots are used) and `changelogs/`
-(release notes are written in English).
+Skip `images/` (shared artwork is kept under `en-US`) and `changelogs/`
+(release notes are written in English). The [archived upstream screenshots](media/historical/upstream-store/) show Mood Cairns before the fork.
 
 ## Notes for maintainers
 

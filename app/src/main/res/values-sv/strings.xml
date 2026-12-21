@@ -3,7 +3,7 @@
 
     <!-- Home screen widget -->
     <string name="widget_title">Registrera humör</string>
-    <string name="widget_subtitle">Tryck för att öppna Mood Cairns</string>
+    <string name="widget_subtitle">Tryck för att öppna Mood Fieldnotes</string>
     <string name="widget_description">Registrera snabbt hur du mår</string>
 
     <!-- Common -->
@@ -301,11 +301,11 @@
     <!-- About -->
     <string name="about_title">Om</string>
     <string name="about_version">Version %1$s</string>
-    <string name="about_why_title">Varför jag skapade appen</string>
-    <string name="about_why_body">Jag skapade Mood Cairns för att kunna följa mitt humör med de funktioner jag gillar, utan spårning, användningsanalys, kontokrav eller krav på Google Play för köp. Dina registreringar stannar på din enhet. Appen begär inga nätverksbehörigheter, och så kommer det att förbli.</string>
-    <string name="about_made_by">Skapad av %1$s. Fri programvara med öppen källkod. Tack!</string>
+    <string name="about_why_title">Om appen</string>
+    <string name="about_why_body">Mood Fieldnotes bygger på Mood Cairns av lcdcode och lägger till frågeformulär och ABC-dagboken. Dina anteckningar stannar på din enhet.</string>
+    <string name="about_made_by">Mood Fieldnotes underhålls av %1$s.</string>
     <string name="about_updates_title">Uppdateringar</string>
-    <string name="about_updates_body">&lt;b&gt;Om du använder F-Droid bör du få uppdateringar automatiskt.&lt;/b&gt; Om det inte fungerar, eller om du hämtade Mood Cairns från GitHub, kan du använda knappen nedan för att söka efter uppdateringar och &lt;b&gt;hämta den senaste APK-filen&lt;/b&gt; under Assets.</string>
+    <string name="about_updates_body">Öppna den senaste utgåvan på GitHub nedan och välj en APK-fil under Assets.</string>
     <string name="about_get_latest">Hämta senaste versionen</string>
     <string name="about_get_latest_hint">Öppnar den senaste utgåvan på GitHub i din webbläsare. Själva appen använder aldrig nätverket.</string>
     <string name="about_no_browser">Det finns ingen webbläsare som kan öppna sidan.</string>
@@ -395,21 +395,21 @@
     <string name="migration_failed_body">Dina ursprungliga data finns kvar på enheten. Öppna appen igen för att försöka på nytt. Om problemet kvarstår kan du avinstallera appen och återställa dina data från en säkerhetskopia.</string>
 
     <!-- Biometric unlock -->
-    <string name="biometric_prompt_title">Lås upp Mood Cairns</string>
+    <string name="biometric_prompt_title">Lås upp Mood Fieldnotes</string>
     <string name="biometric_prompt_subtitle">Bekräfta din identitet för att fortsätta</string>
     <string name="biometric_prompt_use_pin">Använd pinkod</string>
     <string name="biometric_enroll_prompt_title">Aktivera biometrisk upplåsning</string>
-    <string name="biometric_enroll_prompt_subtitle">Bekräfta att du vill kunna låsa upp Mood Cairns med biometri</string>
+    <string name="biometric_enroll_prompt_subtitle">Bekräfta att du vill kunna låsa upp Mood Fieldnotes med biometri</string>
     <string name="biometric_offer_title">Biometrisk upplåsning</string>
     <string name="biometric_offer_body_upgrade">Enhetens säkerhetshårdvara skyddar nu den biometriska upplåsningen. Aktivera den igen om du vill fortsätta använda den.</string>
-    <string name="biometric_offer_body_setup">Vill du låsa upp Mood Cairns med biometri i stället för pinkod? Du kan ändra detta senare i inställningarna.</string>
+    <string name="biometric_offer_body_setup">Vill du låsa upp Mood Fieldnotes med biometri i stället för pinkod? Du kan ändra detta senare i inställningarna.</string>
     <string name="biometric_offer_body_invalidated">Biometrisk upplåsning har stängts av eftersom biometrin eller skärmlåset på enheten har ändrats. Om du inte själv gjorde ändringen kan någon annan ha åtkomst till din telefon.</string>
     <string name="biometric_offer_not_now">Inte nu</string>
 
     <!-- Using the app without a PIN -->
     <string name="no_pin_warning_title_setup">Fortsätta utan pinkod?</string>
     <string name="no_pin_warning_title_remove">Ta bort pinkoden?</string>
-    <string name="no_pin_warning_body">Utan pinkod kan vem som helst som har tillgång till den upplåsta enheten öppna Mood Cairns och läsa alla dina registreringar. Dina data lagras fortfarande krypterade, men skyddas då bara av enhetens säkra nyckellager. Det extra skydd som pinkoden ger försvinner och biometrisk upplåsning stängs av. Du kan när som helst välja en ny pinkod i inställningarna.</string>
+    <string name="no_pin_warning_body">Utan pinkod kan vem som helst som har tillgång till den upplåsta enheten öppna Mood Fieldnotes och läsa alla dina registreringar. Dina data lagras fortfarande krypterade, men skyddas då bara av enhetens säkra nyckellager. Det extra skydd som pinkoden ger försvinner och biometrisk upplåsning stängs av. Du kan när som helst välja en ny pinkod i inställningarna.</string>
     <string name="no_pin_warning_accept">Godkänn och fortsätt</string>
 
     <!-- App language picker -->
@@ -612,7 +612,7 @@
     <string name="import_error_contents_too_large">Säkerhetskopian överskrider gränsen på %1$d MB när den packas upp.</string>
     <string name="import_error_unreadable">Det gick inte att läsa filen.</string>
     <string name="import_error_unreadable_detail">Det gick inte att läsa filen (%1$s).</string>
-    <string name="import_error_not_a_backup">Filen är ingen säkerhetskopia från Mood Cairns.</string>
+    <string name="import_error_not_a_backup">Filen är ingen säkerhetskopia från Mood Fieldnotes.</string>
     <string name="import_error_wrong_secret">Det gick inte att dekryptera säkerhetskopian. Lösenfrasen är fel eller så är filen skadad.</string>
     <string name="import_error_unsupported_version">Säkerhetskopian använder formatversion %1$d, som den här appversionen inte kan läsa. Prova att uppdatera appen.</string>
     <string name="import_error_malformed">Säkerhetskopian är skadad (%1$s).</string>

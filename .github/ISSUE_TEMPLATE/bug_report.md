@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Create a report to help improve Mood Cairns
+about: Create a report to help improve Mood Fieldnotes
 title: "[Bug Report] Add your title here."
 labels: ''
 assignees: ''

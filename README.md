@@ -1,16 +1,16 @@
 <div align="center">
-  <img src="media/ic_launcher_round_512.png" alt="Mood Cairns icon with a stack of colorful stones" width="128" height="128">
+  <img src="media/mood-fieldnotes-icon.svg" alt="Mood Fieldnotes notebook icon" width="128" height="128">
 </div>
 
-# Mood Cairns Assessment
+# Mood Fieldnotes
 
-**Mood Cairns Assessment is an intentionally divergent, offline Android fork of [Mood Cairns](https://github.com/lcdcode/mood-cairns).** It uses questionnaire-based self-monitoring and a structured ABC Journal for reflecting on thoughts and emotions. The assessment fork is maintained on [`main`](https://github.com/amanfucci/mood-cairns/tree/main). It has a separate Android application ID, `io.github.amanfucci.moodcairns`, and can be installed alongside the original app. [Compare the upstream baseline and the fork](https://github.com/amanfucci/mood-cairns/compare/9f9e439...main)
+**Mood Fieldnotes is an offline Android fork of [Mood Cairns](https://github.com/lcdcode/mood-cairns).** It uses questionnaire-based self-monitoring and a structured ABC Journal for reflecting on thoughts and emotions. The fork was previously called Mood Cairns Assessment and is maintained on [`main`](https://github.com/amanfucci/mood-cairns/tree/main). Its Android application ID is `io.github.amanfucci.moodcairns`, so it can be installed alongside the original app. [Compare the upstream baseline and the fork](https://github.com/amanfucci/mood-cairns/compare/9f9e439...main)
 
 [Versioned GitHub releases](https://github.com/amanfucci/mood-cairns/releases) · [Android APK build and test runs](https://github.com/amanfucci/mood-cairns/actions/workflows/android-apk.yml)
 
-## Screenshots
+## Screenshots from Mood Cairns Assessment
 
-Screenshots from the fork’s Android app. The entries and responses shown are sample data.
+These screenshots show the earlier fork before the rebrand and use sample data.
 
 | Today | Questionnaire | Assessment result |
 | :---: | :---: | :---: |
@@ -75,7 +75,7 @@ Encrypted exports are written to `Documents/MoodCairns/`. The full backup uses A
 
 ## Install and build
 
-[GitHub releases](https://github.com/amanfucci/mood-cairns/releases) provide versioned downloads. The Actions build produces a **debug APK** for Android 10 (API 29) or later. Open the APK on your device or install it using `adb install -r path/to/debug.apk`. Android requires matching app signatures for an in-place update. Debug APKs built on different runners can use different keys. Export both your encrypted data backup and any separate daily journal backup before replacing an installation signed with a different key. [Android app signing](https://developer.android.com/studio/publish/app-signing)
+[GitHub releases](https://github.com/amanfucci/mood-cairns/releases) provide versioned downloads, including earlier builds named Mood Cairns Assessment. The new name uses the same fork application ID, backup formats and `Documents/MoodCairns/` folder. The Actions build produces a **debug APK** for Android 10 (API 29) or later. Open the APK on your device or install it using `adb install -r path/to/debug.apk`. Android requires matching app signatures for an in-place update. Debug APKs built on different runners can use different keys. Export both your encrypted data backup and any separate daily journal backup before replacing an installation signed with a different key. [Android app signing](https://developer.android.com/studio/publish/app-signing)
 
 The questionnaire and ABC Journal implementation is maintained on `main`. To build the fork locally, check out `main` or the desired release tag and use **JDK 21**, Android SDK **platform 34**, **build-tools 34.0.0**, and the included Gradle wrapper. Point `ANDROID_HOME` at the SDK or set `sdk.dir` in a local `local.properties`.
 
@@ -89,7 +89,7 @@ The connected tests require an Android device or emulator. The APK is written to
 
 ## AI use
 
-This fork was developed with **OpenAI Codex** assistance. Codex helped design and implement the questionnaire workflow and ABC Journal, research instrument sources and scoring rules, write database migrations and automated tests, set up APK CI, and draft documentation. The fork maintainer supplied the requirements and directed feature and scope changes. Questionnaire scoring runs fixed rules on the device. Journal reflections are written by the user. [Upstream AI disclosure](AI-DECLARATION.md)
+This fork was developed with **OpenAI Codex** assistance. Codex helped apply the maintainer’s chosen Mood Fieldnotes name and design its notebook icon. It also helped design and implement the questionnaire workflow and ABC Journal, research instrument sources and scoring rules, write database migrations and automated tests, set up APK CI, and draft documentation. The fork maintainer supplied the requirements and directed feature and scope changes. Questionnaire scoring runs fixed rules on the device. Journal reflections are written by the user. [Upstream AI disclosure](AI-DECLARATION.md)
 
 ## Project and credits
 

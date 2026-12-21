@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an idea for Mood Cairns
+about: Suggest an idea for Mood Fieldnotes
 title: "[Feature request] Add your title here."
 labels: ''
 assignees: ''
