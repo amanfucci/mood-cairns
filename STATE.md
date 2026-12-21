@@ -9,6 +9,12 @@ The consolidation brings the offline questionnaire and ABC Journal implementatio
 | [main](https://github.com/amanfucci/mood-cairns/tree/main) | `9f9e4394926f857ae907c32a0173a1889622bec2` | Default branch. Upstream-derived manual mood app, application ID `com.lcdcode.moodcairns`, version 1.3.0 (13). |
 | [questionnaire-assessment](https://github.com/amanfucci/mood-cairns/tree/questionnaire-assessment) | `17aa91b5e4995c1385240856c48042128de95825` | Divergent app, application ID `io.github.amanfucci.moodcairns`, version 1.5.0-abc (15). |
 
+## Mood Fieldnotes rebrand
+
+The maintainer approved the name Mood Fieldnotes for the consolidated assessment fork. Its Android application ID remains `io.github.amanfucci.moodcairns`. Existing backup locations, formats and release links continue to apply. The new launcher uses an original notebook icon. Screenshots from the earlier fork and the upstream store listing remain historical. [Installation and compatibility](README.md#install-and-build)
+
+**Verified locally.** Android Asset Packaging Tool 2.20-13193326 compiled `app/src/main/res`. Static checks compared the worktree to [the pre-rebrand base](https://github.com/amanfucci/mood-cairns/commit/d01d1cd73df3299ec87ea454020370d3f29d802f) and verified the Android manifest apart from its label, localized format placeholders, backup folder strings, and unchanged license and instrument-rights files. Full Gradle and connected verification await an Android SDK and emulator.
+
 ## Completed and verified on the feature line
 
 | Commit | Work |

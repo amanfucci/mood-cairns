@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="assessment_app_name">Mood Cairns Assessment</string>
     <string name="assessment_today">Today</string>
     <string name="assessment_history">History</string>
     <string name="assessment_analytics">Analytics</string>

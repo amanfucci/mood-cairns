@@ -1,1 +1,1 @@
-Privat humörföljare med etiketter och diagram. Helt utan nätåtkomst.
+Frågeformulär om humör offline och en privat ABC-dagbok.

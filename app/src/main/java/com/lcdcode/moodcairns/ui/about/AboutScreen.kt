@@ -38,9 +38,9 @@ import androidx.core.net.toUri
 import com.lcdcode.moodcairns.BuildConfig
 import com.lcdcode.moodcairns.R
 
-private const val RELEASES_URL = "https://github.com/lcdcode/mood-cairns/releases/latest"
-private const val ISSUES_URL = "https://github.com/lcdcode/mood-cairns/issues"
-private const val AUTHOR = "lcdcode"
+private const val RELEASES_URL = "https://github.com/amanfucci/mood-cairns/releases"
+private const val ISSUES_URL = "https://github.com/amanfucci/mood-cairns/issues"
+private const val MAINTAINER = "amanfucci"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -95,7 +95,7 @@ fun AboutScreen(onBack: () -> Unit, onLicenses: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                stringResource(R.string.about_made_by, AUTHOR),
+                stringResource(R.string.about_made_by, MAINTAINER),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -104,7 +104,7 @@ fun AboutScreen(onBack: () -> Unit, onLicenses: () -> Unit) {
                 style = MaterialTheme.typography.titleSmall,
             )
             Text(
-                AnnotatedString.fromHtml(stringResource(R.string.about_updates_body)),
+                stringResource(R.string.about_updates_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

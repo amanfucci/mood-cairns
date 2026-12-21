@@ -1,1 +1,1 @@
-Private, fully offline mood tracker with tags and charts. No network access.
+Offline mood questionnaires and an ABC Journal for private reflection.

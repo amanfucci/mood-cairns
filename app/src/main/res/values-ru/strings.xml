@@ -2,7 +2,7 @@
 <!--
     Russian, polite "вы".
     - "вы" takes plural agreement, so verbs stay gender-neutral; first-person text about
-      the author avoids gendered past tense ("Mood Cairns появился…", not "Я создал").
+      the author avoids gendered past tense ("Mood Fieldnotes появился…", not "Я создал").
     - Plurals use all four categories: one (1, 21, …), few (2-4, 22-24, …),
       many (0, 5-20, 25-30, …) and other (fractions; genitive singular).
     - Where a second number's plural is not driven by the plural's own count (the
@@ -13,7 +13,7 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="widget_title">Записать настроение</string>
-    <string name="widget_subtitle">Нажмите, чтобы открыть Mood Cairns</string>
+    <string name="widget_subtitle">Нажмите, чтобы открыть Mood Fieldnotes</string>
     <string name="widget_description">Быстрое добавление записи</string>
     <!-- Common -->
     <string name="common_back">Назад</string>
@@ -309,11 +309,11 @@
     <!-- About screen -->
     <string name="about_title">О приложении</string>
     <string name="about_version">Версия %1$s</string>
-    <string name="about_why_title">Зачем создано это приложение</string>
-    <string name="about_why_body">Mood Cairns появился потому, что мне хотелось иметь удобный трекер настроения без всего лишнего: без скрытой слежки, без встроенной аналитики, без создания учетных записей и без необходимости покупать подписки через Google Play Store. Ваши записи хранятся исключительно на вашем личном устройстве: приложение принципиально не запрашивает доступ к интернету, и так будет всегда.</string>
-    <string name="about_made_by">Разработчик: %1$s. Бесплатно и с открытым исходным кодом. Спасибо!</string>
+    <string name="about_why_title">О приложении</string>
+    <string name="about_why_body">Mood Fieldnotes создано на основе Mood Cairns от lcdcode. Здесь добавлены опросники и дневник ABC. Записи остаются на вашем устройстве.</string>
+    <string name="about_made_by">Mood Fieldnotes поддерживает %1$s.</string>
     <string name="about_updates_title">Обновления</string>
-    <string name="about_updates_body">&lt;b&gt;Если вы установили приложение через F-Droid, обновления будут приходить автоматически&lt;/b&gt;. Если вы скачали Mood Cairns напрямую с GitHub, вы можете проверить наличие обновлений кнопкой ниже и &lt;b&gt;скачать свежий файл .apk&lt;/b&gt; из раздела Assets.</string>
+    <string name="about_updates_body">Откройте последний выпуск на GitHub кнопкой ниже и выберите файл APK в разделе Assets.</string>
     <string name="about_get_latest">Скачать последнюю версию</string>
     <string name="about_get_latest_hint">Откроет страницу релизов на GitHub в вашем браузере. Само приложение к сети не обращается.</string>
     <string name="about_no_browser">На устройстве не найден браузер для открытия страницы.</string>
@@ -415,20 +415,20 @@
     <string name="migration_failed_title">Не удалось обновить данные</string>
     <string name="migration_failed_body">Исходные данные по-прежнему сохранены на устройстве. Откройте приложение снова, чтобы повторить попытку. Если проблема не исчезнет, удалите приложение и восстановите данные из резервной копии.</string>
     <!-- Biometric unlock prompt -->
-    <string name="biometric_prompt_title">Разблокировать Mood Cairns</string>
+    <string name="biometric_prompt_title">Разблокировать Mood Fieldnotes</string>
     <string name="biometric_prompt_subtitle">Подтвердите личность для входа</string>
     <string name="biometric_prompt_use_pin">Ввести PIN-код</string>
     <string name="biometric_enroll_prompt_title">Включить биометрическую разблокировку</string>
-    <string name="biometric_enroll_prompt_subtitle">Подтвердите, чтобы разблокировать Mood Cairns с помощью биометрии</string>
+    <string name="biometric_enroll_prompt_subtitle">Подтвердите, чтобы разблокировать Mood Fieldnotes с помощью биометрии</string>
     <string name="biometric_offer_title">Биометрическая разблокировка</string>
     <string name="biometric_offer_body_upgrade">Биометрическая разблокировка теперь защищена аппаратными средствами безопасности вашего устройства. Включите её снова, чтобы продолжить ею пользоваться.</string>
-    <string name="biometric_offer_body_setup">Разблокировать Mood Cairns с помощью биометрии вместо PIN-кода? Это можно изменить позже в настройках.</string>
+    <string name="biometric_offer_body_setup">Разблокировать Mood Fieldnotes с помощью биометрии вместо PIN-кода? Это можно изменить позже в настройках.</string>
     <string name="biometric_offer_body_invalidated">Биометрическая разблокировка отключена, потому что изменились биометрические данные или блокировка экрана этого устройства. Если вы этого не делали, возможно, кто-то другой имеет доступ к вашему телефону.</string>
     <string name="biometric_offer_not_now">Не сейчас</string>
     <!-- No-PIN warning -->
     <string name="no_pin_warning_title_setup">Продолжить без PIN-кода?</string>
     <string name="no_pin_warning_title_remove">Удалить PIN-код?</string>
-    <string name="no_pin_warning_body">Без PIN-кода любой, кто может взять ваше разблокированное устройство, сможет открыть Mood Cairns и прочитать все ваши записи. Данные останутся зашифрованными на устройстве, но только с помощью защищённого системного хранилища: дополнительная защита PIN-кодом исчезнет, а биометрический вход будет полностью отключен. Установить PIN-код снова можно в любой момент в настройках.</string>
+    <string name="no_pin_warning_body">Без PIN-кода любой, кто может взять ваше разблокированное устройство, сможет открыть Mood Fieldnotes и прочитать все ваши записи. Данные останутся зашифрованными на устройстве, но только с помощью защищённого системного хранилища: дополнительная защита PIN-кодом исчезнет, а биометрический вход будет полностью отключен. Установить PIN-код снова можно в любой момент в настройках.</string>
     <string name="no_pin_warning_accept">Принять и продолжить</string>
     <!-- App language picker -->
     <string name="language_app_language">Язык приложения</string>
@@ -642,7 +642,7 @@
     <string name="import_error_contents_too_large">После распаковки копия превышает ограничение в %1$d МБ.</string>
     <string name="import_error_unreadable">Не удалось прочитать выбранный файл.</string>
     <string name="import_error_unreadable_detail">Не удалось прочитать файл (%1$s).</string>
-    <string name="import_error_not_a_backup">Этот файл не является резервной копией Mood Cairns.</string>
+    <string name="import_error_not_a_backup">Этот файл не является резервной копией Mood Fieldnotes.</string>
     <string name="import_error_wrong_secret">Не удалось расшифровать копию. Проверьте пароль или файл повреждён.</string>
     <string name="import_error_unsupported_version">Этот бэкап использует формат версии %1$d, который текущая версия приложения не поддерживает. Попробуйте обновить приложение.</string>
     <string name="import_error_malformed">Файл резервной копии повреждён (%1$s).</string>

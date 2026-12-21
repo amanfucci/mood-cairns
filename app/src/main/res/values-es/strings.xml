@@ -5,7 +5,7 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="widget_title">Registrar ánimo</string>
-    <string name="widget_subtitle">Toca para abrir Mood Cairns</string>
+    <string name="widget_subtitle">Toca para abrir Mood Fieldnotes</string>
     <string name="widget_description">Registra rápidamente tu estado de ánimo</string>
 
     <!-- Common -->
@@ -308,11 +308,11 @@
     <!-- About screen -->
     <string name="about_title">Acerca de</string>
     <string name="about_version">Versión %1$s</string>
-    <string name="about_why_title">Por qué existe esta app</string>
-    <string name="about_why_body">Creé Mood Cairns porque quería un registro del estado de ánimo con todas las funciones que me gustaban y nada de lo que no: sin rastreo invasivo, sin analíticas, sin cuentas y sin necesitar Google Play Store para hacer compras. Tus registros viven solo en tu dispositivo: la app no declara permisos de red, y siempre será así.</string>
-    <string name="about_made_by">Creado por %1$s. Libre y de código abierto. ¡Gracias!</string>
+    <string name="about_why_title">Acerca de esta app</string>
+    <string name="about_why_body">Mood Fieldnotes se basa en Mood Cairns de lcdcode y añade evaluaciones con cuestionarios y el diario ABC. Tus entradas se guardan en tu dispositivo.</string>
+    <string name="about_made_by">%1$s mantiene Mood Fieldnotes.</string>
     <string name="about_updates_title">Actualizaciones</string>
-    <string name="about_updates_body">&lt;b&gt;Si usas F-Droid, deberías recibir las actualizaciones automáticamente&lt;/b&gt;. Si no es así, o si descargaste Mood Cairns desde GitHub, usa el botón de abajo para buscar actualizaciones y &lt;b&gt;descargar el archivo .apk más reciente&lt;/b&gt; en Assets.</string>
+    <string name="about_updates_body">Abre la última versión de GitHub con el botón de abajo y elige un APK en la sección Assets.</string>
     <string name="about_get_latest">Obtener la última versión</string>
     <string name="about_get_latest_hint">Abre la última versión en GitHub en tu navegador. La app en sí nunca accede a la red.</string>
     <string name="about_no_browser">No se encontró ningún navegador para abrir la página.</string>
@@ -410,21 +410,21 @@
     <string name="migration_failed_body">Tus datos originales siguen en el dispositivo. Vuelve a abrir la app para reintentarlo, o desinstálala y restaura una copia de seguridad si el problema continúa.</string>
 
     <!-- Biometric unlock prompt -->
-    <string name="biometric_prompt_title">Desbloquear Mood Cairns</string>
+    <string name="biometric_prompt_title">Desbloquear Mood Fieldnotes</string>
     <string name="biometric_prompt_subtitle">Autentícate para continuar</string>
     <string name="biometric_prompt_use_pin">Usar PIN</string>
     <string name="biometric_enroll_prompt_title">Activar el desbloqueo biométrico</string>
-    <string name="biometric_enroll_prompt_subtitle">Confirma para desbloquear Mood Cairns con biometría</string>
+    <string name="biometric_enroll_prompt_subtitle">Confirma para desbloquear Mood Fieldnotes con biometría</string>
     <string name="biometric_offer_title">Desbloqueo biométrico</string>
     <string name="biometric_offer_body_upgrade">El desbloqueo biométrico ahora está protegido por el hardware de seguridad de tu dispositivo. Vuelve a activarlo para seguir usándolo.</string>
-    <string name="biometric_offer_body_setup">¿Desbloquear Mood Cairns con biometría en lugar de tu PIN? Puedes cambiarlo más tarde en Ajustes.</string>
+    <string name="biometric_offer_body_setup">¿Desbloquear Mood Fieldnotes con biometría en lugar de tu PIN? Puedes cambiarlo más tarde en Ajustes.</string>
     <string name="biometric_offer_body_invalidated">El desbloqueo biométrico se desactivó porque cambió la biometría o el bloqueo de pantalla de este dispositivo. Si no hiciste este cambio, es posible que otra persona tenga acceso a tu teléfono.</string>
     <string name="biometric_offer_not_now">Ahora no</string>
 
     <!-- No-PIN warning -->
     <string name="no_pin_warning_title_setup">¿Continuar sin PIN?</string>
     <string name="no_pin_warning_title_remove">¿Quitar tu PIN?</string>
-    <string name="no_pin_warning_body">Sin PIN, cualquier persona que pueda usar este dispositivo desbloqueado podrá abrir Mood Cairns y leer todos tus registros. Tus datos siguen cifrados en el dispositivo, pero solo mediante el almacén seguro de claves del dispositivo: se perderá la protección adicional que da un PIN y se desactivará el desbloqueo biométrico. Puedes volver a configurar un PIN en cualquier momento en Ajustes.</string>
+    <string name="no_pin_warning_body">Sin PIN, cualquier persona que pueda usar este dispositivo desbloqueado podrá abrir Mood Fieldnotes y leer todos tus registros. Tus datos siguen cifrados en el dispositivo, pero solo mediante el almacén seguro de claves del dispositivo: se perderá la protección adicional que da un PIN y se desactivará el desbloqueo biométrico. Puedes volver a configurar un PIN en cualquier momento en Ajustes.</string>
     <string name="no_pin_warning_accept">Aceptar y continuar</string>
 
     <!-- App language picker -->
@@ -635,7 +635,7 @@
     <string name="import_error_contents_too_large">Descomprimida, la copia supera el límite de %1$d MB.</string>
     <string name="import_error_unreadable">No se pudo leer el archivo.</string>
     <string name="import_error_unreadable_detail">No se pudo leer el archivo (%1$s).</string>
-    <string name="import_error_not_a_backup">Este archivo no es una copia de seguridad de Mood Cairns.</string>
+    <string name="import_error_not_a_backup">Este archivo no es una copia de seguridad de Mood Fieldnotes.</string>
     <string name="import_error_wrong_secret">No se pudo descifrar la copia. La frase de contraseña es incorrecta o el archivo está dañado.</string>
     <string name="import_error_unsupported_version">Esta copia usa la versión de formato %1$d, que esta versión de la app no puede leer. Actualizar la app puede ayudar.</string>
     <string name="import_error_malformed">El archivo de copia está dañado (%1$s).</string>
